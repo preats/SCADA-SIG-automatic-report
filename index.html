@@ -258,7 +258,7 @@ const I18N = {
     loadingAreas: "Henter områder…", areasFailed: "Kunne ikke hente områder", crossingsN: "{n} signalanlæg",
     errSev: "Vælg mindst én alvorlighed.", errDates: "Fra-dato skal være før til-dato.",
     errAreasNotLoaded: "Områderne er ikke hentet endnu – vent et øjeblik eller log ind igen.", errChooseArea: "Vælg et område.",
-    progress: "Henter {what}: periode + {w} ugers historik… {n} hændelser ({d}/{c} dele færdige)", data: "data",
+    progress: "Henter {what}: periode + {w} ugers historik… {n} hændelser ({d}/{c} dage færdige)", data: "data",
     analysing: "Analyserer {n} hændelser…",
     done: "Rapport lavet: {n} hændelser i perioden {p} (+ {h} i de {w} foregående uger til sammenligning).",
     errFetchCors: "Kunne ikke hente data (netværk eller CORS). Se teknisk log.", eDaptivaSaid: "eDaptiva svarede {s}",
@@ -267,6 +267,7 @@ const I18N = {
     tOffline: "Offline lige nu", tOfflineSub: "{n} uden registreret kommunikation",
     hComm: "Kommunikation med signalanlæg",
     hAvail: "Tilgængelighed i perioden",
+    commUnsupported: "Denne eDaptiva-installation registrerer ikke hændelserne \u201dCommunication with the controller lost / restored\u201d. Derfor kan forbindelse og tilgængelighed ikke beregnes ud fra loggen.",
     availNote: "Tilgængelighed = den andel af perioden ({a} – {b}, {d}), hvor signalanlægget havde forbindelse til eDaptiva. Beregnet ud fra hændelserne \u201dCommunication lost / restored\u201d. Signalanlæg uden registreret kommunikation tæller ikke med.",
     availAll: "Alle {n} signalanlæg har været tilgængelige hele perioden (100 %).",
     availFleet: "Samlet tilgængelighed for {n} signalanlæg: {p}. Samlet offline-tid: {d}.",
@@ -394,7 +395,7 @@ const I18N = {
     loadingAreas: "Loading areas…", areasFailed: "Could not load areas", crossingsN: (v) => `${v.n} Traffic Light Controller${v.n == 1 ? "" : "s"}`,
     errSev: "Choose at least one severity.", errDates: "The from date must be before the to date.",
     errAreasNotLoaded: "The areas have not been loaded yet – wait a moment or log in again.", errChooseArea: "Choose an area.",
-    progress: "Fetching {what}: period + {w} weeks of history… {n} events ({d}/{c} parts done)", data: "data",
+    progress: "Fetching {what}: period + {w} weeks of history… {n} events ({d}/{c} days done)", data: "data",
     analysing: "Analysing {n} events…",
     done: "Report created: {n} events in the period {p} (+ {h} in the previous {w} weeks for comparison).",
     errFetchCors: "Could not fetch data (network or CORS). See the technical log.", eDaptivaSaid: "eDaptiva responded {s}",
@@ -403,6 +404,7 @@ const I18N = {
     tOffline: "Offline right now", tOfflineSub: "{n} with no recorded communication",
     hComm: "Communication with Traffic Light Controllers",
     hAvail: "Availability in the period",
+    commUnsupported: "This eDaptiva installation does not log the events \u201cCommunication with the controller lost / restored\u201d. So connectivity and availability cannot be calculated from the log.",
     availNote: "Availability = the share of the period ({a} – {b}, {d}) in which the traffic light controller was connected to eDaptiva. Calculated from the events \u201cCommunication lost / restored\u201d. Traffic light controllers with no recorded communication are not counted.",
     availAll: "All {n} traffic light controllers were available for the whole period (100%).",
     availFleet: "Overall availability for {n} traffic light controllers: {p}. Total offline time: {d}.",
@@ -691,10 +693,12 @@ const SITES = [
     oidc: { authority: "https://idp.vejdirektoratet.dk/runtime/oauth2", authorize: "https://idp.vejdirektoratet.dk/runtime/oauth2/authorize.idp",
             token: "https://idp.vejdirektoratet.dk/runtime/oauth2/token.idp", clientId: "55776E67-D1DB-4054-8C42-911F354BBD57", scope: "openid" } },
 ];
-const APP_VERSION = "SCADA-SIG 2 · 26.11.2026 (based on eDaptiva report v9)";
+const APP_VERSION = "SCADA-SIG 3 · 26.11.2026 (based on eDaptiva report v9)";
 const SEVERITY = { 3: "Error", 4: "Critical error" };
-const PAGE_SIZE = 1000, MAX_PAGES = 300;
+const PAGE_SIZE = 1000, MAX_PAGES = 500;
 const PARALLEL = 3;             // simultaneous requests to eDaptiva
+const MAX_SERVER_UUIDS = 20;    // larger areas are filtered in the browser (a long ID list makes the request too big)
+const RETRIES = [3000, 10000, 25000];   // wait before retrying a failed request (503, timeout, network)
 const HISTORY_WEEKS = 4;        // weeks before the period used for trends
 const PERSIST_WEEKS = 3;        // "persistent" = seen in at least this many of the history weeks
 const FLAP_PER_DAY = 10;        // a fault with more events per day than this is "flapping"
@@ -966,6 +970,17 @@ function buildFilter(from, to, sevs, page, uuids) {
   return { Conditions: cond, Sorting: [{ Column: "EventStampOn", SortingOrder: 1 }], PageSize: PAGE_SIZE, Page: page };
 }
 async function apiGet(path) {
+  for (let i = 0; ; i++) {
+    try { return await apiGetOnce(path); }
+    catch (e) {
+      const retryable = !e.session && (e instanceof TypeError || /\b(50[0234]|429)\b/.test(e.message));
+      if (!retryable || i >= RETRIES.length) throw e;
+      log(`Request failed (${e.message}) – retrying in ${RETRIES[i] / 1000} s`);
+      await new Promise(r => setTimeout(r, RETRIES[i]));
+    }
+  }
+}
+async function apiGetOnce(path) {
   const h = { "Authorization": "Bearer " + state.token, "X-Device-Id": state.deviceId };
   if (state.csrf && state.useCsrf) h["X-Csrf-Token"] = state.csrf;
   let res = await fetch(apiBase(state.site) + path, { headers: h });
@@ -976,6 +991,27 @@ async function apiGet(path) {
   if (res.status === 401) { const e = new Error("SESSION"); e.session = true; throw e; }
   if (!res.ok) throw new Error(t("eDaptivaSaid", { s: `${res.status} ${res.statusText}` }));
   return res.json();
+}
+
+/* Fetch all events matching `conds` between two local dates, newest first.
+   Instead of Page 1, 2, 3… (eDaptiva gets slower for every page and times out with 503 on big archives),
+   every request is page 0 with the upper time limit moved down to the oldest event already received. */
+const slim = (e) => ({ Id: e.Id, EventStampOn: e.EventStampOn, ControllerUUID: e.ControllerUUID, ControllerName: e.ControllerName,
+  MessageCode: e.MessageCode, Message: e.Message, Severity: e.Severity, MessageParameters: e.MessageParameters, SecondaryEvents: e.SecondaryEvents });
+async function fetchRange(clientId, conds, fromDate, toDate, keep, onRows) {
+  const lower = { Type: "105", Value: localIso(fromDate, "00:00:00"), Column: "EventStampOn" };
+  let upper = { Type: "102", Value: localIso(addDays(toDate, 1), "00:00:00"), Column: "EventStampOn" };
+  const seen = new Set(); let page = 0;
+  for (let n = 0; n < MAX_PAGES; n++) {
+    const flt = { Conditions: [...conds, lower, upper], Sorting: [{ Column: "EventStampOn", SortingOrder: 1 }], PageSize: PAGE_SIZE, Page: page };
+    const rows = await apiGet(`EventArchive/${clientId}/all?filter=${encodeURIComponent(JSON.stringify(flt))}&culture=en-US`);
+    let fresh = 0;
+    for (const e of rows) { if (seen.has(e.Id)) continue; seen.add(e.Id); fresh++; if (keep(e)) onRows(slim(e)); }
+    if (rows.length < PAGE_SIZE) break;
+    const oldest = rows[rows.length - 1].EventStampOn;
+    if (!fresh || oldest === upper.Value) page++;           // many events with the same timestamp: step one page
+    else { upper = { Type: "103", Value: oldest, Column: "EventStampOn" }; page = 0; }
+  }
 }
 
 async function fetchEvents(ev) {
@@ -997,44 +1033,45 @@ async function fetchEvents(ev) {
   const clientId = crypto.randomUUID ? crypto.randomUUID() : "00000000-0000-0000-0000-000000000000";
   const histFrom = addDays(from, -7 * HISTORY_WEEKS);
 
-  // one chunk per history week + the period; a few chunks are fetched at the same time
+  // one chunk per day (history weeks + the period); a few chunks are fetched at the same time
   const chunks = [];
-  for (let w = 0; w < HISTORY_WEEKS; w++) chunks.push([addDays(histFrom, 7 * w), addDays(histFrom, 7 * w + 6)]);
-  chunks.push([from, to]);
+  for (let d = histFrom; d <= to; d = addDays(d, 1)) chunks.push([d, d]);
+  const uuidSet = uuids ? new Set(uuids) : null;
+  const serverUuids = uuids && uuids.length <= MAX_SERVER_UUIDS ? uuids : null;   // big area: filter here instead
+  const keep = (e) => !uuidSet || uuidSet.has(e.ControllerUUID);
+  const sevCond = sevs.length === 1 ? { Type: "100", Value: String(sevs[0]), Column: "Severity" }
+    : { Type: "11", Left: { Type: "100", Value: String(sevs[0]), Column: "Severity" }, Right: { Type: "100", Value: String(sevs[1]), Column: "Severity" } };
+  const baseConds = [...(serverUuids ? [orTree(serverUuids)] : []), sevCond];
+  if (uuids && !serverUuids) log(`Area has ${uuids.length} controllers – fetching all and filtering in the browser`);
   const all = []; let done = 0;
   const t0 = performance.now();
   const progress = () => msg($("fetch-msg"), "info", t("progress", { what: area ? `”${area.name}”` : t("data"), w: HISTORY_WEEKS, n: num(all.length), d: done, c: chunks.length }));
   async function fetchChunk([cFrom, cTo]) {
-    for (let page = 0; page < MAX_PAGES; page++) {
-      const rows = await apiGet(`EventArchive/${clientId}/all?filter=${encodeURIComponent(JSON.stringify(buildFilter(cFrom, cTo, sevs, page, uuids)))}&culture=en-US`);
-      all.push(...rows); progress();
-      if (rows.length < PAGE_SIZE) break;
-    }
+    await fetchRange(clientId, baseConds, cFrom, cTo, keep, (e) => all.push(e));
+    progress();
     done++; progress();
   }
   try {
     progress();
     const queue = [...chunks];
-    await Promise.all(Array.from({ length: PARALLEL }, async () => { while (queue.length) await fetchChunk(queue.shift()); }));
+    const tick = setInterval(progress, 1000);
+    try { await Promise.all(Array.from({ length: PARALLEL }, async () => { while (queue.length) await fetchChunk(queue.shift()); })); }
+    finally { clearInterval(tick); }
     log(`Fetched ${all.length} events in ${((performance.now() - t0) / 1000).toFixed(1)} s` + (area ? ` (area ${area.name}, ${uuids.length} crossings)` : ""));
 
     /* ---- connectivity: connection lost/restored events + latest status per controller ---- */
-    let comm = null;
+    let comm = null, commUnsupported = false;
     const scope = state.controllers ? (area ? area.controllerIds.map(id => state.controllers[id]).filter(Boolean) : Object.values(state.controllers)) : [];
     if (scope.length) {
       try {
         msg($("fetch-msg"), "info", t("checkingComm", { n: scope.length }));
         const codeOr = { Type: "11", Left: { Type: "100", Value: COMM_LOST, Column: "MessageCode" }, Right: { Type: "100", Value: COMM_OK, Column: "MessageCode" } };
         const commEvents = [];
-        await pool(chunks, PARALLEL, async ([cFrom, cTo]) => {
-          for (let page = 0; page < MAX_PAGES; page++) {
-            const cond = [codeOr, { Type: "105", Value: localIso(cFrom, "00:00:00"), Column: "EventStampOn" }, { Type: "103", Value: localIso(cTo, "23:59:59"), Column: "EventStampOn" }];
-            if (uuids) cond.unshift(orTree(uuids));
-            const rows = await apiGet(`EventArchive/${clientId}/all?filter=${encodeURIComponent(JSON.stringify({ Conditions: cond, Sorting: [{ Column: "EventStampOn", SortingOrder: 1 }], PageSize: PAGE_SIZE, Page: page }))}&culture=en-US`);
-            commEvents.push(...rows);
-            if (rows.length < PAGE_SIZE) break;
-          }
-        });
+        await pool(chunks, PARALLEL, ([cFrom, cTo]) => fetchRange(clientId, [...(serverUuids ? [orTree(serverUuids)] : []), codeOr], cFrom, cTo, keep, (e) => commEvents.push(e)));
+        if (!commEvents.length) {   // does this eDaptiva log connection lost/restored at all?
+          const any = await apiGet(`EventArchive/${clientId}/all?filter=${encodeURIComponent(JSON.stringify({ Conditions: [codeOr], Sorting: [{ Column: "EventStampOn", SortingOrder: 1 }], PageSize: 1, Page: 0 }))}&culture=en-US`);
+          if (!any.length) { const e = new Error("NOCOMM"); e.noComm = true; throw e; }
+        }
         const latestOf = async (uuid, cond) => (await apiGet(`EventArchive/${clientId}/all?filter=${encodeURIComponent(JSON.stringify({ Conditions: [{ Type: "100", Value: uuid, Column: "ControllerUUID" }, ...cond], Sorting: [{ Column: "EventStampOn", SortingOrder: 1 }], PageSize: 1, Page: 0 }))}&culture=en-US`))[0];
         const latest = {};
         await pool(scope, 6, async (c) => {
@@ -1046,7 +1083,8 @@ async function fetchEvents(ev) {
         log(`Connectivity: ${commEvents.length} lost/restored events, ${comm.offlineNow.length} offline now, ${comm.never.length} without any events`);
       } catch (e) {
         if (e.session) throw e;
-        log("Connectivity check failed:", e.message);
+        if (e.noComm) { commUnsupported = true; log("This eDaptiva has no 'communication lost/restored' events – connectivity and availability skipped"); }
+        else log("Connectivity check failed:", e.message);
       }
     }
     msg($("fetch-msg"), "info", t("analysing", { n: num(all.length) }));
@@ -1056,6 +1094,7 @@ async function fetchEvents(ev) {
     const report = analyse(all, from, to, sevs, crossings);
     report.area = area ? area.name : null;
     report.comm = comm;
+    report.commUnsupported = commUnsupported;
     report.ctrlInfo = scope;
     report.site = state.site;
     report.created = Date.now();
@@ -1340,7 +1379,7 @@ function noFaultCount(r) {
 }
 function renderComm(r) {
   const c = r.comm, F = L();
-  if (!c) return "";
+  if (!c) return r.commUnsupported ? `<h3>${esc(t("hAvail"))}</h3><p class="note">${esc(t("commUnsupported"))}</p>` : "";
   const shown = c.rows.filter(x => x.status !== "online" || x.drops || x.weeks.some(Boolean));
   const okCount = c.total - shown.length;
   let h = renderAvail(r) + `<h3>${esc(t("hComm"))}</h3><p class="note">${esc(t("commNote"))}</p>`;
