@@ -1,0 +1,1705 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eDaptiva fejlrapport</title>
+<style>
+:root{--ink:#1d2329;--ink2:#4a545e;--muted:#79838d;--line:#e2e6ea;--bg:#f4f6f8;--card:#fff;--accent:#00a37a;--accent-ink:#fff;
+--err:#b42318;--err-bg:#fdecea;--ok:#1e7a46;--ok-bg:#e5f4ea;--crit:#b42318;--crit-bg:#fdecea;--warn:#8a6100;--warn-bg:#fdf6d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 64px}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:8px}
+.lang{display:inline-flex;border:1px solid #c9d0d6;border-radius:8px;overflow:hidden;background:#fff}
+.lang button{background:#fff;color:var(--ink2);border-radius:0;padding:6px 12px;font-size:13px;font-weight:600}
+.lang button.on{background:var(--ink);color:#fff}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+header.top h1{margin:0;font-size:22px}
+header.top .who{color:var(--ink2);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:16px}
+.login{max-width:420px;margin:24px auto}
+.login h2{margin:0 0 4px;font-size:20px}
+.login p.sub{margin:0 0 18px;color:var(--ink2);font-size:14px}
+label{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
+input[type=text],input[type=password],input[type=date],select{width:100%;padding:9px 11px;border:1px solid #c9d0d6;border-radius:7px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+button{font:inherit;border:0;border-radius:7px;padding:10px 18px;cursor:pointer;background:var(--accent);color:var(--accent-ink);font-weight:600}
+button.secondary{background:#e9edf0;color:var(--ink)}
+button.link{background:none;color:var(--accent);padding:10px 4px;font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+.btnrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.login h3{margin:0 0 6px;font-size:16px}
+.login ol.steps{margin:0 0 4px;padding-left:20px;font-size:14px;line-height:1.5}
+a.bookmarklet{display:inline-block;border:2px dashed var(--accent);border-radius:7px;padding:8px 14px;color:var(--accent);font-weight:600;text-decoration:none;cursor:grab}
+#local-box,details.alt{margin-top:18px;border-top:1px solid #e3e7ea;padding-top:12px}
+#local-box summary,details.alt summary{cursor:pointer;color:var(--ink2);font-size:14px}
+details.alt code{font-size:12px;word-break:break-all}
+#oidc-btn{width:100%;padding:12px 18px;font-size:16px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1 1 170px}
+.checks{display:flex;gap:18px;padding:8px 0}
+.checks label{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:15px}
+.msg{padding:10px 12px;border-radius:7px;font-size:14px;margin-top:14px;display:none}
+.msg.err{display:block;background:var(--err-bg);color:var(--err)}
+.msg.ok{display:block;background:var(--ok-bg);color:var(--ok)}
+.msg.info{display:block;background:#eef3f8;color:var(--ink2)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:4px 0 18px}
+.tile{background:var(--bg);border-radius:8px;padding:12px 14px}
+.tile .k{font-size:13px;color:var(--ink2)}.tile .v{font-size:28px;font-weight:650;font-variant-numeric:tabular-nums}
+.tile .d{font-size:12px;color:var(--muted)}
+.abar{display:inline-block;width:120px;height:10px;background:#e6eaee;border-radius:5px;overflow:hidden;vertical-align:middle}
+.abar span{display:block;height:100%}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--ink2);font-weight:600;border-bottom:2px solid var(--line);padding:7px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+td.n,th.n{text-align:right}
+.sev{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.sev-4{color:var(--crit);background:var(--crit-bg)}.sev-3{color:var(--warn);background:var(--warn-bg)}
+.small{font-size:12px;color:var(--muted)}
+h3{margin:22px 0 8px;font-size:16px}
+details.diag{margin-top:28px;font-size:13px;color:var(--ink2)}
+details.diag pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px;max-height:300px;overflow:auto}
+.hidden{display:none!important}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:8px}
+.rep-head{border-bottom:3px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+.rep-head h2{margin:0;font-size:22px}.rep-head .sub{color:var(--ink2);font-size:14px}
+.report h3{font-size:17px;margin:28px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.up{color:var(--crit)}.down{color:var(--ok)}
+ul.insights{margin:0;padding:0;list-style:none}
+ul.insights li{padding:10px 12px 10px 14px;border-left:4px solid var(--ink2);background:var(--bg);border-radius:0 6px 6px 0;margin-bottom:8px}
+ul.insights li.crit{border-left-color:var(--crit)}ul.insights li.warn{border-left-color:#c98a00}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap;margin:1px 4px 1px 0}
+.b-flap{color:#fff;background:var(--crit)}.b-persist{color:var(--crit);background:var(--crit-bg)}.b-rising{color:#b54708;background:#fef0e1}
+.b-recur{color:var(--warn);background:var(--warn-bg)}.b-new{color:#175cd3;background:#eaf1fd}
+.b-repeat{color:var(--ink);background:#e9edf0}.b-gone{color:var(--ok);background:var(--ok-bg)}
+.b-offline{color:#fff;background:#8e3b8e}.b-never{color:#5b5f66;background:#e4e6ea}.b-unstable{color:#b54708;background:#fef0e1}.b-online{color:var(--ok);background:var(--ok-bg)}.b-unknown{color:var(--ink2);background:#eef1f4}
+.spark{display:inline-flex;gap:2px;align-items:flex-end;height:20px;vertical-align:middle}
+.spark span{width:7px;background:#a9c2df;border-radius:1px 1px 0 0;min-height:1px}
+.spark span.z{background:#e2e6ea}.spark span.cur{background:#1f4f86}
+.note{font-size:13px;color:var(--ink2);background:var(--bg);padding:8px 12px;border-radius:6px;margin:8px 0}
+code{font-size:13px}
+.cat{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px 2px 7px;border-radius:12px;white-space:nowrap}
+.cat svg{flex:none}
+.cat-lamp{color:#8a6200}.cat.cat-lamp{background:#fdf3d6}
+.cat-det{color:#2459a8}.cat.cat-det{background:#e7effa}
+.cat-sys{color:#1d8279}.cat.cat-sys{background:#dff3f2}
+.cat-i{display:inline-flex;vertical-align:-2px;margin-right:5px}
+.catbar{display:flex;height:26px;border-radius:6px;overflow:hidden;margin:4px 0 12px;gap:2px;background:#fff}
+.catbar>div{color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;min-width:4px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.catcard{background:var(--bg);border-radius:8px;border-top:4px solid;padding:12px 14px}
+.catcard .v{font-size:28px;font-weight:650;margin-top:6px}.catcard .d{font-size:12px;color:var(--muted)}
+ul.cat-top{list-style:none;margin:8px 0 0;padding:0}ul.cat-top li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
+.catfilter{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.catfilter button{background:#fff;border:1px solid #c9d0d6;color:var(--ink);padding:5px 10px;font-weight:500;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.catfilter button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.catfilter button .cat{padding:0;background:none}
+.tlc-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tlc-legend .cat{margin-right:4px}
+.tlc-top{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px}
+.tlc-map{height:430px;border-radius:8px;border:1px solid var(--line);background:#eef1f4;z-index:0}
+.tlc-nomap{display:flex;align-items:center;justify-content:center;height:100%;color:var(--ink2);font-size:14px;padding:20px;text-align:center}
+.tlc-panel{background:var(--bg);border-radius:8px;padding:14px;min-height:200px;font-size:14px;overflow:auto;max-height:430px}
+.tlc-h{font-weight:650;font-size:16px;margin-bottom:2px}
+.tlc-st{color:var(--ink2);font-size:13px;margin-bottom:10px}
+.tlc-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tlc-kv>div{background:#fff;border-radius:6px;padding:8px 10px}.tlc-kv .k{font-size:12px;color:var(--ink2)}.tlc-kv .v{font-size:20px;font-weight:650}.tlc-kv .d{font-size:11px;color:var(--muted)}
+ul.tlc-f{list-style:none;margin:4px 0 0;padding:0}ul.tlc-f li{display:flex;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px solid var(--line);font-size:13px}ul.tlc-f li>span:nth-child(2){flex:1}ul.tlc-f li>.cat-i{flex:none;margin-right:0}
+.tlc-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:8px 0 4px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12)}
+.c-offline{background:#8e3b8e}.c-never{background:#9aa0a6}.c-crit{background:#b42318}.c-err{background:#e07b00}.c-ok{background:#1e7a46}
+table.tlc-list tr[data-tlc]{cursor:pointer}table.tlc-list tr.hl td{background:#e8f1fb}
+@media (max-width:900px){.tlc-top{grid-template-columns:1fr}.tlc-map{height:340px}}
+@media print{.tlc-panel{display:none}.tlc-top{grid-template-columns:1fr}}
+@media print{body{background:#fff;font-size:12px}.wrap{padding:0;max-width:none}.noprint,.topbar,#view-app>header,#view-app>.card:first-of-type,details.diag{display:none!important}
+ .card{border:0;padding:0;margin:0}tr,li,.tile{break-inside:avoid}h3{break-after:avoid}}
+@media (max-width:600px){.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar noprint">
+    <div class="lang" role="group" aria-label="Sprog / Language">
+      <button type="button" data-lang="da">DK</button><button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <!-- ===================== LOGIN ===================== -->
+  <section id="view-login" class="card login">
+    <h2 data-i18n="appTitle"></h2>
+    <p class="sub" data-i18n="loginSub"></p>
+    <div id="sso-box" class="hidden">
+      <p class="sub" data-i18n="oidcIntro"></p>
+      <div class="btnrow" style="margin-top:0">
+        <button id="oidc-btn" type="button" data-i18n="oidcBtn"></button>
+      </div>
+      <div id="oidc-msg" class="msg"></div>
+      <details id="bm-box" class="alt"><summary data-i18n="bmHead"></summary>
+        <ol class="steps"><li data-i18n="ssoStep0"></li><li data-i18n="ssoStep1"></li><li data-i18n="ssoStep2"></li></ol>
+        <div class="btnrow">
+          <button id="sso-open" type="button" class="secondary" data-i18n="ssoOpen"></button>
+          <a id="sso-bm" class="bookmarklet" href="#"><span data-i18n="ssoBookmark"></span></a>
+        </div>
+        <div id="sso-msg" class="msg"></div>
+        <p class="small"><span data-i18n="redirHint"></span> <code id="redir-uri"></code></p>
+      </details>
+    </div>
+    <details id="local-box"><summary data-i18n="localHead"></summary>
+    <form id="login-form" autocomplete="on">
+      <label for="site" data-i18n="instance" id="site-label"></label>
+      <select id="site" name="site"></select>
+      <label for="username" data-i18n="username"></label>
+      <input id="username" name="username" type="text" autocomplete="username" required>
+      <label for="password" data-i18n="password"></label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div id="twofa-box" class="hidden">
+        <label for="twofa" data-i18n="twofa"></label>
+        <input id="twofa" name="twofa" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      </div>
+      <div class="btnrow">
+        <button id="login-btn" type="submit" data-i18n="loginBtn"></button>
+        <button id="saved-btn" type="button" class="link hidden" data-i18n="savedLogin"></button>
+      </div>
+      <div id="login-msg" class="msg"></div>
+    </form>
+    </details>
+  </section>
+
+  <!-- ===================== APP ===================== -->
+  <section id="view-app" class="hidden">
+    <header class="top">
+      <h1 data-i18n="appTitle"></h1>
+      <div class="who"><span id="who"></span> &nbsp;<button class="secondary" id="logout-btn" type="button" data-i18n="logout"></button></div>
+    </header>
+
+    <div class="card">
+      <form id="query-form">
+        <div class="row">
+          <div id="area-box" class="hidden"><label for="area" data-i18n="area"></label><select id="area"></select></div>
+          <div><label for="from" data-i18n="from"></label><input id="from" type="date" required></div>
+          <div><label for="to" data-i18n="to"></label><input id="to" type="date" required></div>
+          <div>
+            <label data-i18n="severity"></label>
+            <div class="checks">
+              <label><input type="checkbox" id="sev-4" checked> Critical error</label>
+              <label><input type="checkbox" id="sev-3" checked> Error</label>
+            </div>
+          </div>
+          <div style="flex:0 0 auto"><button id="fetch-btn" type="submit" data-i18n="fetchBtn"></button></div>
+        </div>
+        <div id="fetch-msg" class="msg"></div>
+      </form>
+    </div>
+
+    <div id="result" class="card report hidden">
+      <div class="noprint actions">
+        <button type="button" id="mail-btn" data-i18n="email"></button>
+        <button type="button" id="print-btn" class="secondary" data-i18n="print"></button>
+        <button class="secondary" id="dl-json" type="button" data-i18n="json"></button>
+      </div>
+      <div id="report"></div>
+    </div>
+  </section>
+
+  <details class="diag"><summary><span data-i18n="diag"></span> · <span id="version"></span></summary><pre id="diag"></pre></details>
+</div>
+<script>
+"use strict";
+/* ===================================================================
+   TEXTS – Danish (da) and English (en).
+   A value is either a string with {placeholders} or a function.
+=================================================================== */
+const I18N = {
+  da: {
+    locale: "da-DK", htmlLang: "da", docTitle: "SCADA-SIG fejlrapport",
+    appTitle: "SCADA-SIG fejlrapport",
+    loginSub: "Vejdirektoratet · drd.edaptiva.com",
+    ssoHead: "Log ind med Vejdirektoratet-login",
+    oidcIntro: "Log på med dit Vejdirektoratet-login. Login-siden åbner i et nyt vindue.",
+    oidcBtn: "Log på", oidcWait: "Venter på login i det nye vindue…", oidcWorking: "Logger ind i eDaptiva…",
+    oidcPopupBlocked: "Browseren blokerede login-vinduet. Tillad pop op-vinduer for denne side og prøv igen.",
+    oidcClosed: "Login blev ikke gennemført. Viste Vejdirektoratets login en fejl (f.eks. om redirect_uri), er denne side ikke godkendt hos Vejdirektoratet endnu – brug ”Alternativt login” herunder.",
+    oidcTokenFail: "Vejdirektoratets login svarede, men denne side må ikke hente login-nøglen endnu (CORS/redirect). Brug ”Alternativt login” herunder. Detaljer i teknisk log.",
+    oidcEdaptivaFail: "eDaptiva afviste Vejdirektoratet-login: {s}",
+    oidcStateFail: "Login-svaret passede ikke til forespørgslen. Prøv igen.",
+    oidcDone: "Login gennemført – du kan lukke dette vindue.",
+    bmHead: "Alternativt login (via eDaptiva-fanen og et bogmærke)",
+    redirHint: "Til Vejdirektoratets IT – adresse der skal godkendes som redirect URI:",
+    ssoStep0: "Første gang: træk knappen herunder op i bogmærkelinjen (Ctrl+Shift+B viser den).",
+    ssoStep1: "Klik på ”Åbn eDaptiva” og log ind som du plejer.",
+    ssoStep2: "Når eDaptiva er åbent, så klik på bogmærket ”SCADA-SIG rapport”. Du kommer automatisk tilbage hertil, logget ind.",
+    ssoOpen: "Åbn eDaptiva", ssoBookmark: "SCADA-SIG rapport",
+    ssoWait: "Venter på login fra eDaptiva-fanen…", ssoGot: "Login modtaget fra eDaptiva.",
+    bmWrongSite: "Brug bogmærket på drd.edaptiva.com, når du er logget ind.",
+    bmNotLoggedIn: "Log ind på eDaptiva først, og klik så på bogmærket igen.",
+    bmDragHint: "Træk knappen op i bogmærkelinjen – klik ikke på den her.",
+    localHead: "Lokal eDaptiva-bruger (brugernavn og adgangskode)",
+    allAreas: "Alle signalanlæg",
+    instance: "Kunde", username: "Brugernavn", password: "Adgangskode",
+    twofa: "Engangskode (2-faktor)", loginBtn: "Log ind", savedLogin: "Brug gemt login…",
+    logout: "Log ud", area: "Område", from: "Fra dato", to: "Til dato (inkl.)", severity: "Alvorlighed",
+    fetchBtn: "Lav rapport", print: "Udskriv / gem som PDF", json: "Download data (JSON)", email: "Send på e-mail",
+    emailSaved: "Rapporten er gemt som filen \u201c{f}\u201d (i din Overførsler-mappe). Vedhæft den i den e-mail, der er åbnet.",
+    mailSubject: "Fejlrapport – {name} – {p}",
+    mailIntro: "Hej\n\nHer er fejlrapporten for {name} for perioden {p}. Den fulde rapport er vedhæftet – åbn filen i en browser.",
+    mailFigures: "Nøgletal:", mailObs: "Vigtigste observationer:", mailBye: "Venlig hilsen",
+    diag: "Teknisk log (til fejlsøgning)",
+    // messages
+    loggingIn: "Logger ind…", err2fa: "Forkert engangskode.",
+    errTime: "Login afvist – eDaptiva melder et tidsproblem (tjek at PC'ens ur er korrekt).",
+    errCreds: "Forkert brugernavn eller adgangskode.", errUnexpected: "Uventet svar fra eDaptiva: {s}",
+    enter2fa: "Indtast engangskoden fra din 2-faktor-app.",
+    errNoToken: "Login gav intet adgangs-token (måske kræves 2-faktor, som siden endnu ikke kan læse).",
+    errEmpty: "Tomt svar fra eDaptiva.",
+    errCors: "Kunne ikke kontakte eDaptiva fra denne side. Enten er der ingen forbindelse, eller eDaptiva blokerer adgang fra denne adresse (CORS). Se teknisk log nederst.",
+    sessionExpired: "Din session er udløbet – log ind igen.",
+    loadingAreas: "Henter områder…", areasFailed: "Kunne ikke hente områder", crossingsN: "{n} signalanlæg",
+    errSev: "Vælg mindst én alvorlighed.", errDates: "Fra-dato skal være før til-dato.",
+    errAreasNotLoaded: "Områderne er ikke hentet endnu – vent et øjeblik eller log ind igen.", errChooseArea: "Vælg et område.",
+    progress: "Henter {what}: periode + {w} ugers historik… {n} hændelser ({d}/{c} dele færdige)", data: "data",
+    analysing: "Analyserer {n} hændelser…",
+    done: "Rapport lavet: {n} hændelser i perioden {p} (+ {h} i de {w} foregående uger til sammenligning).",
+    errFetchCors: "Kunne ikke hente data (netværk eller CORS). Se teknisk log.", eDaptivaSaid: "eDaptiva svarede {s}",
+    noSaved: "Ingen gemt login valgt.",
+    checkingComm: "Tjekker kommunikation med {n} signalanlæg…",
+    tOffline: "Offline lige nu", tOfflineSub: "{n} uden registreret kommunikation",
+    hComm: "Kommunikation med signalanlæg",
+    hAvail: "Tilgængelighed i perioden",
+    availNote: "Tilgængelighed = den andel af perioden ({a} – {b}, {d}), hvor signalanlægget havde forbindelse til eDaptiva. Beregnet ud fra hændelserne \u201dCommunication lost / restored\u201d. Signalanlæg uden registreret kommunikation tæller ikke med.",
+    availAll: "Alle {n} signalanlæg har været tilgængelige hele perioden (100 %).",
+    availFleet: "Samlet tilgængelighed for {n} signalanlæg: {p}. Samlet offline-tid: {d}.",
+    thOffOf: "Offline", offOf: "{x} af {y}", thAvailBar: "",
+    tAvail: "Tilgængelighed", tAvailSub: "{n} signalanlæg med nedetid", tAvailSubNone: "ingen nedetid i perioden",
+    commNote: "Bygger på eDaptivas hændelser \u201dCommunication with the controller lost / restored\u201d (alvorlighed Warning/Info – medtages altid). Tabellen viser signalanlæg, der er offline nu, har haft afbrydelser eller ikke har registreret kommunikation.",
+    commAllOk: "Alle {n} signalanlæg har haft stabil forbindelse i perioden og de foregående uger.",
+    commOthersOk: "De øvrige {n} signalanlæg har haft stabil forbindelse i perioden og de foregående uger.",
+    thStatusNow: "Status nu", thDrops: "Afbrydelser", thOffTime: "Offline-tid i perioden", thUptime: "Tilgængelighed",
+    cs: { online: "online", offline: "offline", never: "ingen kommunikation", unstable: "ustabil forbindelse", unknown: "ukendt" },
+    since: "siden", durUnits: { d: "d", h: "t", m: "min" },
+    hMap: "Kort og signalanlæg",
+    cat: { lamp: "Lampefejl", det: "Detektorfejl", sys: "Systemfejl" }, catShort: { lamp: "Lampe", det: "Detektor", sys: "System" },
+    hTypes: "Fejltyper", filterAll: "Alle",
+    typesNote: "Lampefejl = fejl på lamper i signalgrupperne (rød, gul, grøn). Detektorfejl = fejl på detektorer. Systemfejl = alt andet, fx kritisk systemfejl, strømforsyning, ur, omløbsovervågning og busprioritering.",
+    typesShare: "{p} af alle hændelser", typesOn: "{f} forskellige fejl på {n} signalanlæg", typesNone: "Ingen i perioden",
+    weeklyLegend: "Lyse søjler = de foregående uger, mørke = perioden.",
+    mapNote: "Hold musen over et signalanlæg på kortet eller i listen for at se detaljer – klik for at fastholde det. Prikkens størrelse følger antallet af hændelser i perioden.",
+    mapHint: "Hold musen over et signalanlæg på kortet eller i listen for at se detaljer.",
+    mapFailed: "Kortet kunne ikke indlæses (ingen forbindelse til kortserveren). Listen og detaljerne virker stadig.",
+    noPosAll: "Ingen af signalanlæggene har en GPS-position i eDaptiva, så kortet kan ikke vises.",
+    noPosOne: "Signalanlægget har ingen GPS-position i eDaptiva og vises derfor ikke på kortet.",
+    noPosSome: "{n} signalanlæg uden GPS-position vises kun i listen (⌀).",
+    lgCrit: "Critical / periodisk", lgErr: "Fejl", lgOk: "Ingen fejl",
+    pDaily: "Hændelser pr. dag – {w} uger før + perioden (mørk)", pFaults: "Fejl i perioden", pNoFaults: "Ingen fejl i perioden.",
+    pEventsN: "{n} hændelser i perioden", pNoFaultsShort: "ingen fejl i perioden",
+    insOffline: (n, list) => `<b>${n} signalanlæg ${n === 1 ? "er" : "er"} offline lige nu:</b> ${list}.`,
+    insNever: (n, list) => `<b>${n} signalanlæg har ingen registreret kommunikation</b> i eDaptivas arkiv: ${list}. De er muligvis ikke tilsluttet eller endnu ikke i drift.`,
+    insUnstable: (name, n, dur) => `<b>${name}:</b> ustabil forbindelse – mistede forbindelsen ${n} gange i perioden (offline i alt ${dur}).`,
+    // report – head & tiles
+    repTitle: "Fejlrapport – {name}", subPeriod: "Periode {a} – {b}", subSev: "Alvorlighed: {s}",
+    subCompared: "Sammenlignet med de {w} foregående uger", subMade: "Lavet {d}",
+    tEvents: "Hændelser i perioden", tCrit: "Heraf Critical error", tCritSub: "{n} Error",
+    tNoFault: "Signalanlæg uden fejl", tNoFaultV: "{a} af {b}", inPeriod: "i perioden",
+    tFaults: "Forskellige fejl", tFaultsSub: "på {c} signalanlæg · {i} samlede hændelsesforløb",
+    tRepeat: "Fejl der kommer igen", tRepeatSub: "set også i tidligere uger",
+    noPrev: "ingen de foregående uger", vsAvg: "ift. snit {b}/uge",
+    // report – sections
+    hInsights: "Vigtigste observationer",
+    hFaults: "Fejl i perioden – og om de har været der før",
+    faultsNote: "Én række = samme fejl på samme signalanlæg (fx samme detektor eller signalgruppe). Søjlerne viser antal pr. uge de {w} foregående uger og perioden (mørk).",
+    defFlap: "mere end {n} gange pr. døgn", defPersist: "set i mindst {p} af {w} uger", defRecur: "set 1–{p1} af {w} uger",
+    defNew: "ikke set i de {w} uger", defRepeat: "flere gange eller flere dage i perioden",
+    thCrossing: "Signalanlæg", thFault: "Fejl", thCount: "Antal", thDays: "Dage", thWeekly: "Uge for uge", thWeeksBefore: "Uger før",
+    thStatus: "Status", thExtra: "Ekstra info", thLast: "Senest", withCrit: "{n}× sammen med kritisk systemfejl",
+    hTogether: "Fejl der kommer sammen",
+    togetherNote: "Hændelser på samme signalanlæg inden for {s} sekunder er samlet til ét forløb. Det viser, hvilke fejl der kommer sammen (fx en lampefejl der udløser en kritisk systemfejl).",
+    thSequence: "Forløb", thTimes: "Gange", thWhen: "Tidspunkter",
+    hWeekly: "Udvikling uge for uge", weeklyNote: "Ugerne er de {w} hele uger før periodens start (dato = ugens første dag).",
+    periodDaysNote: " Perioden er {n} dage.", periodLbl: "Periode", chartAria: "Hændelser pr. uge",
+    hPerCrossing: "Pr. signalanlæg", thInPeriod: "I perioden", thIncidents: "Forløb", thAvgBefore: "Snit/uge før",
+    hGone: "Fejl der ikke er set i perioden", goneNote: "Var der i mindst 2 af de {w} foregående uger, men ikke i perioden – muligvis udbedret.",
+    hAll: "Alle hændelser i perioden", showN: "Vis {n} hændelser", showLatest: "Vis de seneste {m} af {n} hændelser",
+    thTime: "Tidspunkt", thSeverity: "Alvorlighed", thMessage: "Besked",
+    sparkTitle: "Uge for uge, ældste → periode: {v}",
+    // statuses
+    st: { flap: "periodisk", persist: "vedvarende", rising: "stigende", recur: "tilbagevendende", new: "ny", repeat: "gentaget", gone: "ikke set nu" },
+    // fault families and details
+    fam: { detector: "Detektorfejl", lamp: "Lampefejl", crit: "Kritisk systemfejl", power: "Strømforsyningsfejl",
+           timeshift: "Tidsjustering (ur)", cycle: "Omløbsovervågning", pt: "Busprioritering – modtagerfejl" },
+    famPlural: { detector: "detektorfejl", lamp: "lampefejl", crit: "kritiske systemfejl", power: "strømforsyningsfejl",
+           timeshift: "tidsjusteringer", cycle: "omløbsfejl", pt: "modtagerfejl", other: "fejl" },
+    signalGroup: "Signalgruppe {g}", color: { red: "rød", yellow: "gul", green: "grøn" },
+    extra: { parasite: "parasitspænding", inactivity: "inaktivitet" }, unknown: "(ukendt)",
+    weeksWord: "uger", nowWord: "nu",
+    // observations (functions get already-escaped html)
+    insFlap: (n, pct, list, F) => `<b>${n} periodisk${n === 1 ? "" : "e"} fejl</b> (mere end ${F} gange pr. døgn) står for <b>${pct} af alle hændelser</b> i perioden: ${list}. En periodisk fejl skifter typisk mellem fejl og OK hele tiden – den skal udbedres på stedet, og indtil da drukner andre fejl i støjen.`,
+    insPattern: (ctrl, sig, n, days) => `<b>${ctrl}:</b> ${sig} gentog sig <b>${n} gange</b> (${days}).`,
+    insExtra: (x) => ` Ekstra info: ${x}.`,
+    insCritFollow: " Kritisk systemfejl kommer i samme sekund som den anden fejl – sandsynligvis en følgefejl, så det er én fejl at udbedre, ikke to.",
+    insBurstOne: (k, s, when, dets) => `${k} detektorer faldt ud inden for ${s} sek. den ${when} (${dets}).`,
+    insBurstMany: (count, k, when, dets) => `${count} gange faldt 3 eller flere detektorer ud samtidig – fx ${k} detektorer den ${when} (${dets}).`,
+    insBurstTail: " Når flere detektorer fejler samtidig, tyder det på en fælles årsag frem for fejl på de enkelte detektorer.",
+    insPersistOne: (ctrl, label, wp, w, n) => `<b>${ctrl} – ${label}:</b> har været der i <b>${wp} af de ${w} foregående uger</b> og igen i perioden (${n}×). Fejlen er ikke forsvundet af sig selv.`,
+    insPersistMany: (ctrl, k, plural, items, p, w) => `<b>${ctrl} – ${k} ${plural} der bliver ved med at komme igen:</b> ${items}. De har været der i mindst ${p} af de ${w} foregående uger og er ikke forsvundet af sig selv.`,
+    insRising: (ctrl, label, n, avg) => `<b>${ctrl} – ${label}:</b> stigende – ${n}× i perioden mod normalt ${avg} pr. uge.`,
+    insNight: (ctrl, label, pct) => `<b>${ctrl} – ${label}:</b> ${pct} af hændelserne sker om natten (22–06).`,
+    insGone: (n) => `${n} fejl, som var der i flere af de foregående uger, er <b>ikke set i perioden</b> (muligvis udbedret) – se listen nederst.`,
+    insTotal: (n, pw, avg, w) => `Perioden har ${n} hændelser (${pw} pr. uge) mod gennemsnitligt ${avg} pr. uge de ${w} foregående uger.`,
+    insNoHist: (w) => `Der er ingen hændelser i de ${w} foregående uger, så der kan ikke sammenlignes bagud.`,
+  },
+
+  en: {
+    locale: "en-GB", htmlLang: "en", docTitle: "SCADA-SIG fault report",
+    appTitle: "SCADA-SIG fault report",
+    loginSub: "Vejdirektoratet · drd.edaptiva.com",
+    ssoHead: "Log in with your Vejdirektoratet login",
+    oidcIntro: "Log in with your Vejdirektoratet login. The login page opens in a new window.",
+    oidcBtn: "Log in", oidcWait: "Waiting for the login in the new window…", oidcWorking: "Logging in to eDaptiva…",
+    oidcPopupBlocked: "The browser blocked the login window. Allow pop-ups for this page and try again.",
+    oidcClosed: "The login was not completed. If Vejdirektoratet's login showed an error (e.g. about redirect_uri), this page has not been approved by Vejdirektoratet yet – use “Alternative login” below.",
+    oidcTokenFail: "Vejdirektoratet's login answered, but this page is not yet allowed to fetch the login key (CORS/redirect). Use “Alternative login” below. Details in the technical log.",
+    oidcEdaptivaFail: "eDaptiva rejected the Vejdirektoratet login: {s}",
+    oidcStateFail: "The login response did not match the request. Please try again.",
+    oidcDone: "Login complete – you can close this window.",
+    bmHead: "Alternative login (via the eDaptiva tab and a bookmark)",
+    redirHint: "For Vejdirektoratet's IT – address to approve as redirect URI:",
+    ssoStep0: "First time: drag the button below to the bookmarks bar (Ctrl+Shift+B shows it).",
+    ssoStep1: "Click “Open eDaptiva” and log in as usual.",
+    ssoStep2: "When eDaptiva is open, click the “SCADA-SIG rapport” bookmark. You are brought back here, logged in.",
+    ssoOpen: "Open eDaptiva", ssoBookmark: "SCADA-SIG rapport",
+    ssoWait: "Waiting for the login from the eDaptiva tab…", ssoGot: "Login received from eDaptiva.",
+    bmWrongSite: "Use the bookmark on drd.edaptiva.com while you are logged in.",
+    bmNotLoggedIn: "Log in to eDaptiva first, then click the bookmark again.",
+    bmDragHint: "Drag the button to the bookmarks bar – don't click it here.",
+    localHead: "Local eDaptiva user (username and password)",
+    allAreas: "All traffic light controllers",
+    instance: "Customer", username: "Username", password: "Password",
+    twofa: "One-time code (2-factor)", loginBtn: "Log in", savedLogin: "Use saved login…",
+    logout: "Log out", area: "Area", from: "From date", to: "To date (incl.)", severity: "Severity",
+    fetchBtn: "Create report", print: "Print / save as PDF", json: "Download data (JSON)", email: "Send by email",
+    emailSaved: "The report has been saved as \u201c{f}\u201d (in your Downloads folder). Attach it to the email that has opened.",
+    mailSubject: "Fault report – {name} – {p}",
+    mailIntro: "Hi\n\nHere is the fault report for {name} for the period {p}. The full report is attached – open the file in a browser.",
+    mailFigures: "Key figures:", mailObs: "Key observations:", mailBye: "Best regards",
+    diag: "Technical log (for troubleshooting)",
+    loggingIn: "Logging in…", err2fa: "Wrong one-time code.",
+    errTime: "Login rejected – eDaptiva reports a time problem (check that the PC clock is correct).",
+    errCreds: "Wrong username or password.", errUnexpected: "Unexpected response from eDaptiva: {s}",
+    enter2fa: "Enter the one-time code from your 2-factor app.",
+    errNoToken: "The login returned no access token (2-factor may be required, which this page cannot read yet).",
+    errEmpty: "Empty response from eDaptiva.",
+    errCors: "Could not contact eDaptiva from this page. Either there is no connection, or eDaptiva blocks access from this address (CORS). See the technical log at the bottom.",
+    sessionExpired: "Your session has expired – please log in again.",
+    loadingAreas: "Loading areas…", areasFailed: "Could not load areas", crossingsN: (v) => `${v.n} Traffic Light Controller${v.n == 1 ? "" : "s"}`,
+    errSev: "Choose at least one severity.", errDates: "The from date must be before the to date.",
+    errAreasNotLoaded: "The areas have not been loaded yet – wait a moment or log in again.", errChooseArea: "Choose an area.",
+    progress: "Fetching {what}: period + {w} weeks of history… {n} events ({d}/{c} parts done)", data: "data",
+    analysing: "Analysing {n} events…",
+    done: "Report created: {n} events in the period {p} (+ {h} in the previous {w} weeks for comparison).",
+    errFetchCors: "Could not fetch data (network or CORS). See the technical log.", eDaptivaSaid: "eDaptiva responded {s}",
+    noSaved: "No saved login selected.",
+    checkingComm: (v) => `Checking communication with ${v.n} traffic light controller${v.n == 1 ? "" : "s"}…`,
+    tOffline: "Offline right now", tOfflineSub: "{n} with no recorded communication",
+    hComm: "Communication with Traffic Light Controllers",
+    hAvail: "Availability in the period",
+    availNote: "Availability = the share of the period ({a} – {b}, {d}) in which the traffic light controller was connected to eDaptiva. Calculated from the events \u201cCommunication lost / restored\u201d. Traffic light controllers with no recorded communication are not counted.",
+    availAll: "All {n} traffic light controllers were available for the whole period (100%).",
+    availFleet: "Overall availability for {n} traffic light controllers: {p}. Total offline time: {d}.",
+    thOffOf: "Offline", offOf: "{x} of {y}", thAvailBar: "",
+    tAvail: "Availability", tAvailSub: "{n} traffic light controllers with downtime", tAvailSubNone: "no downtime in the period",
+    commNote: "Based on eDaptiva's events \u201cCommunication with the controller lost / restored\u201d (severity Warning/Info – always included). The table shows traffic light controllers that are offline now, have had disconnections or have no recorded communication.",
+    commAllOk: "All {n} traffic light controllers had a stable connection in the period and the previous weeks.",
+    commOthersOk: "The other {n} traffic light controllers had a stable connection in the period and the previous weeks.",
+    thStatusNow: "Status now", thDrops: "Disconnections", thOffTime: "Offline time in period", thUptime: "Availability",
+    cs: { online: "online", offline: "offline", never: "no communication", unstable: "unstable connection", unknown: "unknown" },
+    since: "since", durUnits: { d: "d", h: "h", m: "min" },
+    hMap: "Map and Traffic Light Controllers",
+    cat: { lamp: "Lamp faults", det: "Detector faults", sys: "System faults" }, catShort: { lamp: "Lamp", det: "Detector", sys: "System" },
+    hTypes: "Fault types", filterAll: "All",
+    typesNote: "Lamp faults = faults on lamps in the signal groups (red, yellow, green). Detector faults = faults on detectors. System faults = everything else, e.g. critical system error, power supply, clock, cycle monitoring and bus priority.",
+    typesShare: "{p} of all events", typesOn: (v) => `${v.f} different fault${v.f == 1 ? "" : "s"} on ${v.n} traffic light controller${v.n == 1 ? "" : "s"}`, typesNone: "None in the period",
+    weeklyLegend: "Light bars = the previous weeks, dark = the period.",
+    mapNote: "Hover over a traffic light controller on the map or in the list to see details – click to pin it. The dot size follows the number of events in the period.",
+    mapHint: "Hover over a traffic light controller on the map or in the list to see details.",
+    mapFailed: "The map could not be loaded (no connection to the map server). The list and details still work.",
+    noPosAll: "None of the traffic light controllers has a GPS position in eDaptiva, so the map cannot be shown.",
+    noPosOne: "This traffic light controller has no GPS position in eDaptiva and is therefore not shown on the map.",
+    noPosSome: "{n} traffic light controllers without a GPS position are only shown in the list (⌀).",
+    lgCrit: "Critical / recurring", lgErr: "Faults", lgOk: "No faults",
+    pDaily: "Events per day – {w} weeks before + the period (dark)", pFaults: "Faults in the period", pNoFaults: "No faults in the period.",
+    pEventsN: "{n} events in the period", pNoFaultsShort: "no faults in the period",
+    insOffline: (n, list) => `<b>${n} traffic light controller${n === 1 ? " is" : "s are"} offline right now:</b> ${list}.`,
+    insNever: (n, list) => `<b>${n} traffic light controller${n === 1 ? " has" : "s have"} no recorded communication</b> in the eDaptiva archive: ${list}. ${n === 1 ? "It" : "They"} may not be connected or not yet in operation.`,
+    insUnstable: (name, n, dur) => `<b>${name}:</b> unstable connection – lost the connection ${n} times in the period (offline ${dur} in total).`,
+    repTitle: "Fault report – {name}", subPeriod: "Period {a} – {b}", subSev: "Severity: {s}",
+    subCompared: "Compared with the previous {w} weeks", subMade: "Created {d}",
+    tEvents: "Events in the period", tCrit: "Of which Critical error", tCritSub: "{n} Error",
+    tNoFault: "Traffic Light Controllers without faults", tNoFaultV: "{a} of {b}", inPeriod: "in the period",
+    tFaults: "Different faults", tFaultsSub: (v) => `on ${v.c} traffic light controller${v.c == 1 ? "" : "s"} · ${v.i} grouped incident${v.i == 1 ? "" : "s"}`,
+    tRepeat: "Faults that come back", tRepeatSub: "also seen in earlier weeks",
+    noPrev: "none in the previous weeks", vsAvg: "vs. avg. {b}/week",
+    hInsights: "Key observations",
+    hFaults: "Faults in the period – and whether they were there before",
+    faultsNote: "One row = the same fault on the same traffic light controller (e.g. the same detector or signal group). The bars show the count per week for the previous {w} weeks and the period (dark).",
+    defFlap: "more than {n} times per day", defPersist: "seen in at least {p} of {w} weeks", defRecur: "seen in 1–{p1} of {w} weeks",
+    defNew: "not seen in the {w} weeks", defRepeat: "several times or on several days in the period",
+    thCrossing: "Traffic Light Controller", thFault: "Fault", thCount: "Count", thDays: "Days", thWeekly: "Week by week", thWeeksBefore: "Weeks before",
+    thStatus: "Status", thExtra: "Extra info", thLast: "Latest", withCrit: "{n}× together with critical system error",
+    hTogether: "Faults that occur together",
+    togetherNote: "Events on the same traffic light controller within {s} seconds are grouped into one incident. This shows which faults occur together (e.g. a lamp failure that triggers a critical system error).",
+    thSequence: "Incident", thTimes: "Times", thWhen: "When",
+    hWeekly: "Week-by-week trend", weeklyNote: "The weeks are the {w} full weeks before the start of the period (date = first day of the week).",
+    periodDaysNote: " The period is {n} days.", periodLbl: "Period", chartAria: "Events per week",
+    hPerCrossing: "Per Traffic Light Controller", thInPeriod: "In period", thIncidents: "Incidents", thAvgBefore: "Avg/week before",
+    hGone: "Faults not seen in the period", goneNote: "Present in at least 2 of the previous {w} weeks, but not in the period – possibly fixed.",
+    hAll: "All events in the period", showN: "Show {n} events", showLatest: "Show the latest {m} of {n} events",
+    thTime: "Time", thSeverity: "Severity", thMessage: "Message",
+    sparkTitle: "Week by week, oldest → period: {v}",
+    st: { flap: "recurring", persist: "persistent", rising: "rising", recur: "returning", new: "new", repeat: "repeated", gone: "not seen now" },
+    fam: { detector: "Detector failure", lamp: "Lamp failure", crit: "Critical system error", power: "Power supply failure",
+           timeshift: "Time adjustment (clock)", cycle: "Cycle monitoring", pt: "Bus priority – receiver failure" },
+    famPlural: { detector: "detector failures", lamp: "lamp failures", crit: "critical system errors", power: "power supply failures",
+           timeshift: "time adjustments", cycle: "cycle monitoring faults", pt: "receiver failures", other: "faults" },
+    signalGroup: "Signal group {g}", color: { red: "red", yellow: "yellow", green: "green" },
+    extra: { parasite: "parasite voltage", inactivity: "inactivity" }, unknown: "(unknown)",
+    weeksWord: "weeks", nowWord: "now",
+    insFlap: (n, pct, list, F) => `<b>${n} recurring fault${n === 1 ? "" : "s"}</b> (more than ${F} times per day) ${n === 1 ? "accounts" : "account"} for <b>${pct} of all events</b> in the period: ${list}. A recurring fault typically switches between fault and OK all the time – it needs to be fixed on site, and until then other faults get lost in the noise.`,
+    insPattern: (ctrl, sig, n, days) => `<b>${ctrl}:</b> ${sig} repeated <b>${n} times</b> (${days}).`,
+    insExtra: (x) => ` Extra info: ${x}.`,
+    insCritFollow: " The critical system error occurs in the same second as the other fault – most likely a consequence of it, so it is one fault to fix, not two.",
+    insBurstOne: (k, s, when, dets) => `${k} detectors failed within ${s} s on ${when} (${dets}).`,
+    insBurstMany: (count, k, when, dets) => `${count} times, 3 or more detectors failed at the same time – e.g. ${k} detectors on ${when} (${dets}).`,
+    insBurstTail: " When several detectors fail at the same time, it points to a common cause rather than faults in the individual detectors.",
+    insPersistOne: (ctrl, label, wp, w, n) => `<b>${ctrl} – ${label}:</b> present in <b>${wp} of the previous ${w} weeks</b> and again in the period (${n}×). The fault has not gone away by itself.`,
+    insPersistMany: (ctrl, k, plural, items, p, w) => `<b>${ctrl} – ${k} ${plural} that keep coming back:</b> ${items}. They have been present in at least ${p} of the previous ${w} weeks and have not gone away by themselves.`,
+    insRising: (ctrl, label, n, avg) => `<b>${ctrl} – ${label}:</b> rising – ${n}× in the period vs. normally ${avg} per week.`,
+    insNight: (ctrl, label, pct) => `<b>${ctrl} – ${label}:</b> ${pct} of the events happen at night (22–06).`,
+    insGone: (n) => `${n} ${n === 1 ? "fault" : "faults"} that ${n === 1 ? "was" : "were"} present in several of the previous weeks ${n === 1 ? "has" : "have"} <b>not been seen in the period</b> (possibly fixed) – see the list at the bottom.`,
+    insTotal: (n, pw, avg, w) => `The period has ${n} events (${pw} per week) compared with an average of ${avg} per week in the previous ${w} weeks.`,
+    insNoHist: (w) => `There are no events in the previous ${w} weeks, so no comparison back in time is possible.`,
+  },
+};
+</script>
+<script>
+"use strict";
+/* ===================================================================
+   INTERACTIVE MAP + LIST
+   mountMap() is self-contained (uses only its arguments and window.L
+   from Leaflet), so the same code can be embedded in the e-mailed file.
+=================================================================== */
+const LEAFLET_CSS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+const LEAFLET_JS = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+let leafletPromise = null;
+function loadLeaflet() {
+  if (window.L && window.L.map) return Promise.resolve(true);
+  if (leafletPromise) return leafletPromise;
+  leafletPromise = new Promise((resolve) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = LEAFLET_CSS; document.head.appendChild(css);
+    const s = document.createElement("script"); s.src = LEAFLET_JS;
+    s.onload = () => resolve(true); s.onerror = () => { leafletPromise = null; resolve(false); };
+    document.head.appendChild(s);
+  });
+  return leafletPromise;
+}
+
+function mountMap(root, D) {
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COL = { offline: "#8e3b8e", never: "#9aa0a6", crit: "#b42318", err: "#e07b00", ok: "#1e7a46" };
+  const CC = D.catColor, CATS = ["lamp", "det", "sys"];
+  const panel = root.querySelector(".tlc-panel"), mapEl = root.querySelector(".tlc-map");
+  const rows = [...root.querySelectorAll("[data-tlc]")];
+  const T = D.T;
+  let pinned = null, hovered = null;
+  const markers = {};
+
+  function chart(daily, dc) {
+    const W = 330, H = 120, Lp = 26, B = 22, Tp = 8, n = daily.length, ih = H - B - Tp, cw = (W - Lp) / n;
+    const mx = Math.max(1, ...daily), top = mx <= 4 ? 4 : mx <= 10 ? Math.ceil(mx / 2) * 2 : Math.ceil(mx / 10) * 10;
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(T.daily)}">`;
+    s += `<rect x="${Lp + D.pIdx * cw}" y="${Tp}" width="${(n - D.pIdx) * cw}" height="${ih}" fill="#eef3f8"/>`;
+    for (const v of [0, top]) { const y = Tp + ih - v / top * ih; s += `<line x1="${Lp}" x2="${W}" y1="${y}" y2="${y}" stroke="#e2e6ea"/><text x="${Lp - 4}" y="${y + 4}" font-size="10" fill="#79838d" text-anchor="end">${v.toLocaleString(D.locale)}</text>`; }
+    daily.forEach((v, i) => {
+      const h = v / top * ih, x = Lp + i * cw + cw * 0.15, label = D.dayLabels[i];
+      let yy = Tp + ih;
+      for (const c of CATS) { const hc = dc[c][i] / top * ih; if (hc <= 0) continue; yy -= hc; s += `<rect x="${x}" y="${yy}" width="${cw * 0.7}" height="${hc}" fill="${CC[c]}" fill-opacity="${i >= D.pIdx ? 1 : 0.5}"></rect>`; }
+      s += `<rect x="${Lp + i * cw}" y="${Tp}" width="${cw}" height="${ih}" fill="transparent"><title>${esc(label)}: ${v.toLocaleString(D.locale)} (${CATS.map(c => `${T.cat[c]} ${dc[c][i]}`).join(", ")})</title></rect>`;
+      if (i % 7 === 0 || i === D.pIdx) s += `<text x="${Lp + i * cw}" y="${H - 6}" font-size="10" fill="#4a545e"${i === D.pIdx ? ' font-weight="700"' : ""}>${esc(label)}</text>`;
+    });
+    return s + `<line x1="${Lp}" x2="${W}" y1="${Tp + ih}" y2="${Tp + ih}" stroke="#79838d"/></svg>`;
+  }
+
+  function render(i) {
+    if (i == null) { panel.innerHTML = `<p class="small">${esc(T.hint)}</p>`; return; }
+    const it = D.items[i];
+    const catRow = `<div class="tlc-cats">${CATS.map(c => `<span class="cat cat-${c}">${D.icons[c]}${esc(T.cat[c])} <b>${it.cats[c].toLocaleString(D.locale)}</b></span>`).join("")}</div>`;
+    const kv = [[T.events, `${it.n.toLocaleString(D.locale)}`, `${it.crit.toLocaleString(D.locale)} Critical · ${it.err.toLocaleString(D.locale)} Error`]];
+    if (it.comm) kv.push([T.drops, it.drops.toLocaleString(D.locale), `${T.offline}: ${it.offTxt} · ${T.uptime}: ${it.uptimeTxt}`]);
+    panel.innerHTML =
+      `<div class="tlc-h"><span class="dot" style="background:${COL[it.cat]}"></span>${esc(it.name)}${pinned === i ? ` <span class="small">📌</span>` : ""}</div>` +
+      `<div class="tlc-st">${esc(it.statusTxt)}</div>` +
+      catRow + `<div class="tlc-kv">${kv.map(([k, v, d]) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join("")}</div>` +
+      `<div class="small" style="margin-top:10px">${esc(T.daily)}</div>${chart(it.daily, it.dailyCat)}` +
+      `<div class="small" style="margin-top:8px">${esc(T.faults)}</div>` +
+      (it.faults.length ? `<ul class="tlc-f">${it.faults.map(f => `<li><span class="cat-i cat-${f[3]}">${D.icons[f[3]]}</span><span>${esc(f[0])}</span><b>${esc(f[1])}</b>${f[2] ? ` <span class="small">${esc(f[2])}</span>` : ""}</li>`).join("")}</ul>` : `<p class="small">${esc(T.noFaults)}</p>`) +
+      (it.lat == null ? `<p class="small">${esc(T.noPosOne)}</p>` : "");
+  }
+  function highlight(i, on) {
+    const r = rows.find(x => +x.dataset.tlc === i); if (r) r.classList.toggle("hl", on);
+    const m = markers[i]; if (m) { m.setStyle(on ? { weight: 4, color: "#1d2329" } : { weight: 2, color: "#ffffff" }); if (on) m.bringToFront(); }
+  }
+  function enter(i) { if (hovered != null) highlight(hovered, false); hovered = i; highlight(i, true); render(i); }
+  function leave(i) { highlight(i, false); hovered = null; if (pinned != null) { highlight(pinned, true); render(pinned); } else render(null); }
+  function pin(i) { if (pinned != null) highlight(pinned, false); pinned = pinned === i ? null : i; if (pinned != null) highlight(pinned, true); render(pinned ?? i); }
+
+  rows.forEach(r => {
+    const i = +r.dataset.tlc;
+    r.addEventListener("mouseenter", () => enter(i));
+    r.addEventListener("mouseleave", () => leave(i));
+    r.addEventListener("click", () => { pin(i); const m = markers[i]; if (m && map) map.panTo(m.getLatLng()); });
+  });
+
+  let map = null;
+  const Lf = window.L;
+  const pts = D.items.map((it, i) => [it, i]).filter(([it]) => it.lat != null);
+  if (!Lf || !Lf.map) mapEl.innerHTML = `<div class="tlc-nomap">${esc(T.mapFailed)}</div>`;
+  else if (!pts.length) mapEl.innerHTML = `<div class="tlc-nomap">${esc(T.noPosAll)}</div>`;
+  else {
+    map = Lf.map(mapEl, { scrollWheelZoom: false });
+    Lf.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    const maxN = Math.max(1, ...pts.map(([it]) => it.n));
+    for (const [it, i] of pts.sort((a, b) => (a[0].cat === "ok") - (b[0].cat === "ok"))) {
+      const m = Lf.circleMarker([it.lat, it.lon], { radius: 7 + 11 * Math.sqrt(it.n / maxN), color: "#ffffff", weight: 2, fillColor: COL[it.cat], fillOpacity: 0.9 })
+        .bindTooltip(`<b>${esc(it.name)}</b><br>${esc(it.statusTxt)}`, { direction: "top", offset: [0, -6] }).addTo(map);
+      m.on("mouseover", () => enter(i)); m.on("mouseout", () => leave(i)); m.on("click", () => pin(i));
+      markers[i] = m;
+    }
+    if (pts.length === 1) map.setView([pts[0][0].lat, pts[0][0].lon], 15);
+    else map.fitBounds(pts.map(([it]) => [it.lat, it.lon]), { padding: [30, 30], maxZoom: 16 });
+    setTimeout(() => map.invalidateSize(), 200);
+  }
+  render(null);
+}
+
+/* ---- build the data for mountMap from the report (in the current language) ---- */
+function buildMapData(r) {
+  const F = L(), W = HISTORY_WEEKS;
+  const firstDay = addDays(r.from, -7 * W), days = [];
+  for (let d = firstDay; d <= r.to; d = addDays(d, 1)) days.push(d);
+  const idx = {}; days.forEach((d, i) => idx[d] = i);
+  const pIdx = idx[r.from];
+  const dailyBy = {}, dailyCatBy = {};
+  const zeros = () => new Array(days.length).fill(0);
+  for (const e of r.hist.concat(r.cur)) {
+    const i = idx[dayKey(e.t)]; if (i == null) continue;
+    (dailyBy[e.ctrl] = dailyBy[e.ctrl] || zeros())[i]++;
+    const dc = dailyCatBy[e.ctrl] = dailyCatBy[e.ctrl] || { lamp: zeros(), det: zeros(), sys: zeros() }; dc[e.cat][i]++;
+  }
+  const info = {}; for (const c of r.ctrlInfo || []) info[c.name] = c;
+  const commBy = {}; if (r.comm) for (const x of r.comm.rows) commBy[x.name] = x;
+  const names = new Set([...r.ctrlList.map(c => c.name), ...Object.keys(commBy)]);
+  const now = Date.now();
+  const items = [...names].map(name => {
+    const c = r.ctrlList.find(x => x.name === name) || { n: 0, crit: 0, err: 0, avg: 0, lamp: 0, det: 0, sys: 0 };
+    const cm = commBy[name], inf = info[name] || {};
+    const faults = r.active.filter(f => f.ctrl === name);
+    const flap = faults.some(f => f.status.includes("flap"));
+    const cat = cm && cm.status === "offline" ? "offline" : cm && cm.status === "never" ? "never" : (c.crit || flap) ? "crit" : (c.n || (cm && cm.unstable)) ? "err" : "ok";
+    let statusTxt = cm ? (cm.status === "offline" ? `${F.cs.offline} ${F.since} ${fmtSince(cm.since)} (${fmtDur(now - cm.since)})` : F.cs[cm.status]) : "";
+    if (cm && cm.unstable) statusTxt += ` · ${F.cs.unstable}`;
+    if (flap) statusTxt += ` · ${F.st.flap}`;
+    statusTxt += (statusTxt ? " · " : "") + (c.n ? t("pEventsN", { n: num(c.n) }) : t("pNoFaultsShort"));
+    const daily = dailyBy[name] || new Array(days.length).fill(0);
+    const weeks = []; for (let w = 0; w < W; w++) weeks.unshift(daily.slice(w * 7, w * 7 + 7).reduce((a, b) => a + b, 0));
+    return {
+      name, lat: inf.lat ?? null, lon: inf.lon ?? null, cat, statusTxt, n: c.n, crit: c.crit, err: c.err, avg: c.avg,
+      comm: !!cm, drops: cm ? cm.drops : 0, offTxt: cm ? (cm.status === "never" ? "–" : cm.offMs ? fmtDur(cm.offMs) : "0") : "", uptimeTxt: cm ? (cm.status === "never" ? "–" : pct1(cm.uptime)) : "",
+      commStatus: cm ? cm.status : null, unstable: cm ? cm.unstable : false,
+      faults: faults.slice(0, 6).map(f => [faultLabel(f), `${num(f.n)}×`, f.status.filter(s => s !== "repeat").map(s => F.st[s]).join(", "), f.cat]),
+      daily, dailyCat: dailyCatBy[name] || { lamp: zeros(), det: zeros(), sys: zeros() }, cats: { lamp: c.lamp, det: c.det, sys: c.sys },
+      weeksHist: weeks.reverse(), // newest first, like elsewhere
+    };
+  });
+  const rank = { offline: 0, never: 1, crit: 2, err: 3, ok: 4 };
+  items.sort((a, b) => rank[a.cat] - rank[b.cat] || b.n - a.n || b.drops - a.drops || a.name.localeCompare(b.name, "da"));
+  return {
+    locale: F.locale, pIdx, dayLabels: days.map(d => fmtD(dayStart(d))), items, catColor: CAT_COLOR, icons: CAT_ICON,
+    T: { hint: t("mapHint"), events: t("tEvents"), drops: t("thDrops"), offline: t("thOffTime"), uptime: t("thUptime"), daily: t("pDaily", { w: W }),
+         faults: t("pFaults"), cat: F.catShort, noFaults: t("pNoFaults"), mapFailed: t("mapFailed"), noPosAll: t("noPosAll"), noPosOne: t("noPosOne") },
+  };
+}
+
+/* ---- HTML for the map section: map + detail panel + list ---- */
+function renderMapSection(r) {
+  const D = r.mapData = buildMapData(r), F = L();
+  const withPos = D.items.filter(i => i.lat != null).length, noPos = D.items.length - withPos;
+  const legend = [["offline", F.cs.offline], ["never", F.cs.never], ["crit", t("lgCrit")], ["err", t("lgErr")], ["ok", t("lgOk")]]
+    .map(([k, l]) => `<span><span class="dot c-${k}"></span>${esc(l)}</span>`).join("");
+  const hasComm = !!r.comm;
+  let h = `<h3>${esc(t("hMap"))}</h3><p class="note">${esc(t("mapNote"))}${noPos && withPos ? " " + esc(t("noPosSome", { n: noPos })) : ""}</p>
+  <div class="tlc-root">
+    <div class="tlc-top"><div class="tlc-map"></div><div class="tlc-panel"></div></div>
+    <div class="tlc-legend">${legend}</div>
+    <div class="tablewrap"><table class="tlc-list"><thead><tr><th>${esc(t("thCrossing"))}</th>${hasComm ? `<th>${esc(t("thStatusNow"))}</th>` : ""}<th class="n">${esc(t("thInPeriod"))}</th>${CATS.map(c => `<th class="n">${catIcon(c)}${esc(F.catShort[c])}</th>`).join("")}${hasComm ? `<th class="n">${esc(t("thDrops"))}</th>` : ""}<th class="n">${esc(t("thAvgBefore"))}</th><th>${esc(t("thWeekly"))}</th></tr></thead><tbody>` +
+    D.items.map((it, i) => `<tr data-tlc="${i}"><td><span class="dot c-${it.cat}"></span>${esc(it.name)}${it.lat == null ? ' <span class="small">⌀</span>' : ""}</td>` +
+      (hasComm ? `<td>${it.commStatus ? `<span class="badge b-${it.commStatus}">${esc(F.cs[it.commStatus])}</span>` : ""}${it.unstable ? `<span class="badge b-unstable">${esc(F.cs.unstable)}</span>` : ""}</td>` : "") +
+      `<td class="n"><b>${num(it.n)}</b></td>${CATS.map(c => `<td class="n">${it.cats[c] ? num(it.cats[c]) : '<span class="small">0</span>'}</td>`).join("")}` +
+      (hasComm ? `<td class="n">${num(it.drops)}</td>` : "") +
+      `<td class="n">${num(it.avg, 1)}</td><td>${spark(it.weeksHist, it.n)}</td></tr>`).join("") +
+    `</tbody></table></div>
+  </div>`;
+  return h;
+}
+
+async function activateMap(r) {
+  const root = document.querySelector("#report .tlc-root");
+  if (!root || !r.mapData) return;
+  const ok = await loadLeaflet();
+  if (!ok) log("Leaflet (map library) could not be loaded");
+  if (document.querySelector("#report .tlc-root") !== root) return;   // report was redrawn meanwhile
+  mountMap(root, r.mapData);
+}
+
+/* GPS from eDaptiva's controller list – field names are read flexibly */
+function parseGps(g) {
+  if (!g || typeof g !== "object") return null;
+  let lat = null, lon = null;
+  for (const [k, v] of Object.entries(g)) {
+    const n = typeof v === "string" ? parseFloat(v.replace(",", ".")) : v;
+    if (typeof n !== "number" || !isFinite(n)) continue;
+    if (/^lat/i.test(k)) lat = n; else if (/^(lon|lng)/i.test(k)) lon = n;
+  }
+  if (lat == null && Array.isArray(g.coordinates)) [lon, lat] = g.coordinates;
+  if (lat == null || lon == null || (lat === 0 && lon === 0) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat, lon };
+}
+</script>
+<script>
+"use strict";
+/* ---------------------------------------------------------------
+   eDaptiva instances. apiId = the GUID segment in eDaptiva's API URL.
+   areas: true  -> the instance has several areas (municipalities); the user picks one.
+   areas: "optional" -> areas are shown only if the instance has any, with "All" as the default.
+   sso: true    -> login via the customer's own login (OIDC) on the eDaptiva page, handed over with a bookmark.
+   Add new instances here.
+---------------------------------------------------------------- */
+const SITES = [
+  { id: "vd", name: { da: "Vejdirektoratet", en: "Vejdirektoratet (Danish Road Directorate)" }, short: "Vejdirektoratet",
+    host: "https://drd.edaptiva.com", apiId: "72f9e7db-9d7f-4a16-a2cb-3a6e73bbdb71", areas: "optional", sso: true,
+    // Vejdirektoratet's own login (same settings as drd.edaptiva.com uses, from Account/OIDCConfig).
+    // Works when Vejdirektoratet has approved this page's address as a redirect URI for the client.
+    oidc: { authority: "https://idp.vejdirektoratet.dk/runtime/oauth2", authorize: "https://idp.vejdirektoratet.dk/runtime/oauth2/authorize.idp",
+            token: "https://idp.vejdirektoratet.dk/runtime/oauth2/token.idp", clientId: "55776E67-D1DB-4054-8C42-911F354BBD57", scope: "openid" } },
+];
+const APP_VERSION = "SCADA-SIG 2 · 26.11.2026 (based on eDaptiva report v9)";
+const SEVERITY = { 3: "Error", 4: "Critical error" };
+const PAGE_SIZE = 1000, MAX_PAGES = 300;
+const PARALLEL = 3;             // simultaneous requests to eDaptiva
+const HISTORY_WEEKS = 4;        // weeks before the period used for trends
+const PERSIST_WEEKS = 3;        // "persistent" = seen in at least this many of the history weeks
+const FLAP_PER_DAY = 10;        // a fault with more events per day than this is "flapping"
+const EVENT_LIST_MAX = 500;     // max rows in the "all events" list
+/* three fault categories – used for colours, icons and grouping everywhere */
+const CATS = ["lamp", "det", "sys"];
+const CAT_COLOR = { lamp: "#b98300", det: "#2459a8", sys: "#2aa39a" };   // validated: colour-blind safe, distinct
+const catOf = (fam) => fam === "lamp" ? "lamp" : fam === "detector" ? "det" : "sys";
+const CAT_ICON = {
+  lamp: `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="4.5" y="0.8" width="7" height="14.4" rx="2" fill="currentColor"/><circle cx="8" cy="4.3" r="1.5" fill="#fff"/><circle cx="8" cy="8" r="1.5" fill="#fff"/><circle cx="8" cy="11.7" r="1.5" fill="#fff"/></svg>`,
+  det: `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="2.1" fill="currentColor"/><path d="M4.8 4.8a4.5 4.5 0 0 0 0 6.4M11.2 4.8a4.5 4.5 0 0 1 0 6.4M2.4 2.4a7.9 7.9 0 0 0 0 11.2M13.6 2.4a7.9 7.9 0 0 1 0 11.2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`,
+  sys: `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.6" fill="currentColor"/><path d="M6.2 1.4v2M9.8 1.4v2M6.2 12.6v2M9.8 12.6v2M1.4 6.2h2M1.4 9.8h2M12.6 6.2h2M12.6 9.8h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+};
+const catIcon = (c) => `<span class="cat-i cat-${c}">${CAT_ICON[c]}</span>`;
+const catChip = (c, label) => `<span class="cat cat-${c}">${CAT_ICON[c]}${esc(label ?? L().catShort[c])}</span>`;
+
+const COMM_LOST = "18:100004", COMM_OK = "18:100079";   // "Communication with the controller lost / restored"
+const UNSTABLE_PER_DAY = 1;     // at least this many connection drops per day = "unstable connection"
+const INCIDENT_GAP_S = 10;      // events on the same crossing within this many seconds = one incident
+
+/* test override: ?host=http://localhost:8766&apiId=test[&areas=1] (only for local testing) */
+(() => {
+  const q = new URLSearchParams(location.search);
+  if (q.get("host")) SITES.unshift({ id: "test", name: { da: "TEST", en: "TEST" }, host: q.get("host"), apiId: q.get("apiId") || "test", areas: q.get("areas") === "1" });
+})();
+
+const $ = (id) => document.getElementById(id);
+const state = { site: null, token: null, deviceId: null, user: null, data: null, report: null, controllers: null, areas: null };
+
+/* --------------------------- LANGUAGE --------------------------- */
+let LANG = "da";
+try { LANG = localStorage.getItem("scadasig-lang") || ((navigator.language || "da").toLowerCase().startsWith("da") ? "da" : "en"); } catch (e) {}
+if (!I18N[LANG]) LANG = "da";
+const L = () => I18N[LANG];
+function t(key, vars) {
+  let s = L()[key]; if (s == null) s = I18N.da[key] ?? key;
+  if (typeof s === "function" && vars && s.length === 1) return s(vars);
+  return typeof s === "string" && vars ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "") : s;
+}
+const num = (n, d = 0) => Number(n).toLocaleString(L().locale, { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x) => LANG === "da" ? `${Math.round(x * 100)} %` : `${Math.round(x * 100)}%`;
+const siteName = (s) => s.name[LANG] || s.name.da;
+
+function setLang(lang) {
+  LANG = lang;
+  try { localStorage.setItem("scadasig-lang", lang); } catch (e) {}
+  document.documentElement.lang = L().htmlLang; document.title = L().docTitle;
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+  for (const b of document.querySelectorAll(".lang button")) b.classList.toggle("on", b.dataset.lang === lang);
+  for (const o of $("site").options) { const s = SITES.find(x => x.id === o.value); if (s) o.textContent = siteName(s); }
+  if (state.site) $("who").textContent = `${state.user} · ${siteName(state.site)}`;
+  if (state.areas) fillAreas();
+  if (window.ssoSite && ssoSite() && $("sso-bm")) $("sso-bm").href = bookmarkletHref();
+  msg($("login-msg"), "", "");
+  if (state.report) { renderReport(state.report); showDoneMsg(state.report); } else msg($("fetch-msg"), "", "");
+}
+
+/* --------------------------- HELPERS --------------------------- */
+function log(...a) {
+  const line = new Date().toLocaleTimeString("da-DK") + "  " + a.map(x => typeof x === "string" ? x : JSON.stringify(x)).join(" ");
+  $("diag").textContent += line + "\n";
+  console.log(...a);
+}
+function msg(el, kind, text) { el.className = "msg " + (kind || ""); el.textContent = text || ""; }
+function apiBase(site) { return `${site.host}/${site.apiId}/api/v2.0/`; }
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const sep = () => LANG === "da" ? "." : "/";
+const fmtDate = (d) => d.split("-").reverse().join(sep());
+const fmtD = (ms) => { const d = new Date(ms); return `${pad(d.getDate())}${sep()}${pad(d.getMonth() + 1)}`; };
+const fmtDT = (ms) => { const d = new Date(ms); return `${fmtD(ms)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtFull = (ms) => new Date(ms).toLocaleString(L().locale);
+const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+/* local midnight of "YYYY-MM-DD" + n days (DST safe) */
+function dayStart(str, n = 0) { const [y, m, d] = str.split("-").map(Number); return new Date(y, m - 1, d + n).getTime(); }
+function addDays(str, n) { return dayKey(dayStart(str, n)); }
+/* eDaptiva sometimes sends 7 decimals on seconds – not every browser parses that */
+const parseT = (s) => new Date(String(s).replace(/(\.\d{3})\d+/, "$1")).getTime();
+async function pool(items, n, fn) { const q = [...items]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); }
+function fmtDur(ms) {
+  const m = Math.round(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60, u = L().durUnits;
+  if (d) return `${d} ${u.d}${h ? ` ${h} ${u.h}` : ""}`;
+  if (h) return `${h} ${u.h}${mm ? ` ${mm} ${u.m}` : ""}`;
+  return `${mm} ${u.m}`;
+}
+const fmtSince = (ms) => `${fmtDate(dayKey(ms))} ${pad(new Date(ms).getHours())}:${pad(new Date(ms).getMinutes())}`;
+
+/* A per-browser device id (not secret). eDaptiva ties the login key to it. */
+function deviceId() {
+  let d = null;
+  try { d = localStorage.getItem("scadasig-device-id"); } catch (e) {}
+  if (!d) {
+    d = "rapport-" + (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+    try { localStorage.setItem("scadasig-device-id", d); } catch (e) {}
+  }
+  return d;
+}
+
+/* --------------------------- SAVED LOGINS ---------------------------
+   The browser stores passwords per web page, not per eDaptiva instance.
+   So we save the login as "username @ instance" (Chrome/Edge Credential
+   Management API). Picking such a saved login fills in the right instance. */
+const CRED_SEP = " @ ";
+const credSupported = () => !!(window.PasswordCredential && navigator.credentials);
+function splitCredId(id) {
+  const i = (id || "").lastIndexOf(CRED_SEP);
+  if (i > 0) { const site = SITES.find(s => s.id === id.slice(i + CRED_SEP.length).trim()); if (site) return { user: id.slice(0, i), site }; }
+  return null;
+}
+/* if the browser autofilled "malthe @ verdo" into the username field: split it */
+function normaliseUsernameField() {
+  const p = splitCredId($("username").value);
+  if (p) { $("username").value = p.user; $("site").value = p.site.id; }
+}
+async function storeCredential(user, pw, site) {
+  if (!credSupported()) return;
+  try {
+    await navigator.credentials.store(new PasswordCredential({ id: user + CRED_SEP + site.id, password: pw, name: `${user} – ${siteName(site)}` }));
+    log("Login offered to the browser's password manager as", user + CRED_SEP + site.id);
+  } catch (e) { log("Could not store credential:", e.message); }
+}
+async function useSavedLogin() {
+  try {
+    const c = await navigator.credentials.get({ password: true, mediation: "required" });
+    if (!c) return msg($("login-msg"), "info", t("noSaved"));
+    const p = splitCredId(c.id);
+    $("username").value = p ? p.user : c.id; if (p) $("site").value = p.site.id;
+    $("password").value = c.password || "";
+    if ($("password").value) $("login-form").requestSubmit(); else $("password").focus();
+  } catch (e) { log("Saved login not available:", e.message); }
+}
+
+/* --------------------------- LOGIN --------------------------- */
+let pending2fa = null;
+
+async function login(ev) {
+  ev.preventDefault();
+  normaliseUsernameField();
+  const site = SITES.find(s => s.id === $("site").value);
+  const user = $("username").value.trim(), pw = $("password").value;
+  const btn = $("login-btn"); btn.disabled = true;
+  msg($("login-msg"), "info", t("loggingIn"));
+  try {
+    let res;
+    if (pending2fa) {
+      log("POST Account/2FA");
+      res = await fetch(apiBase(site) + "Account/2FA", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Csrf-Token": pending2fa.csrf, "X-2fa-Token": pending2fa.token, "Google-auth": $("twofa").value.trim() },
+      });
+    } else {
+      state.deviceId = deviceId();
+      log("POST Account/Login", { site: site.id, host: site.host });
+      res = await fetch(apiBase(site) + "Account/Login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ LoginName: user, Password: pw, DeviceId: state.deviceId }),
+      });
+    }
+    log("Response", res.status, res.statusText);
+    if (res.status === 401) throw new Error(pending2fa ? t("err2fa") : res.headers.get("Www-Authenticate") ? t("errTime") : t("errCreds"));
+    if (!res.ok) throw new Error(t("errUnexpected", { s: `${res.status} ${res.statusText}` }));
+
+    const twofa = res.headers.get("X-2fa-Token");
+    const text = await res.text();
+    let body = null; try { body = text ? JSON.parse(text) : null; } catch (e) {}
+    const token = body && body.TokenAccess && body.TokenAccess.Value;
+
+    if (!token && twofa) {
+      pending2fa = { token: twofa, csrf: res.headers.get("X-Csrf-Token") };
+      $("twofa-box").classList.remove("hidden"); $("twofa").focus();
+      msg($("login-msg"), "info", t("enter2fa"));
+      log("2FA required");
+      return;
+    }
+    if (!token) { log("Login response without token. Fields:", body ? Object.keys(body) : "(empty)"); throw new Error(body ? t("errNoToken") : t("errEmpty")); }
+
+    state.site = site; state.token = token; state.user = user;
+    try { sessionStorage.setItem("scadasig-session", JSON.stringify({ site: site.id, token, deviceId: state.deviceId, user })); } catch (e) {}
+    try { localStorage.setItem("scadasig-last-site", site.id); } catch (e) {}
+    pending2fa = null;
+    log("Logged in as", user, "on", site.id);
+    await storeCredential(user, pw, site);
+    showApp();
+  } catch (e) {
+    if (e instanceof TypeError) { log("Network/CORS error:", e.message); msg($("login-msg"), "err", t("errCors")); }
+    else { log("Error:", e.message); msg($("login-msg"), "err", e.message); }
+  } finally { btn.disabled = false; }
+}
+
+function logout() {
+  state.token = null; state.data = null; state.report = null; state.areas = null; state.controllers = null;
+  try { sessionStorage.removeItem("scadasig-session"); } catch (e) {}
+  $("password").value = ""; $("twofa").value = ""; $("twofa-box").classList.add("hidden"); pending2fa = null;
+  $("result").classList.add("hidden"); msg($("fetch-msg"), "", "");
+  $("view-app").classList.add("hidden"); $("view-login").classList.remove("hidden");
+  msg($("login-msg"), "", "");
+}
+
+function showApp() {
+  $("view-login").classList.add("hidden"); $("view-app").classList.remove("hidden");
+  $("who").textContent = `${state.user} · ${siteName(state.site)}`;
+  $("password").value = "";
+  loadControllers();
+}
+
+/* Crossings (and areas on instances with areas). Only id/uuid/name are kept –
+   eDaptiva's controller list also holds connection settings, which we drop. */
+async function loadControllers() {
+  const cid = crypto.randomUUID();
+  state.controllers = null; state.areas = null;
+  $("area-box").classList.toggle("hidden", state.site.areas !== true);
+  try {
+    const list = await apiGet(`Controllers/${cid}/all?culture=en-US`);
+    state.controllers = {};
+    for (const c of list) if (!c.Archived) state.controllers[c.Id] = { uuid: c.UUID, name: (c.ControllerName || "").trim(), ...(parseGps(c.Gps) || {}) };
+    const g = list.find(c => c.Gps);
+    log("GPS sample:", g ? JSON.stringify(g.Gps).slice(0, 160) : "(none)", "· with position:", Object.values(state.controllers).filter(c => c.lat != null).length);
+    log("Crossings loaded:", Object.keys(state.controllers).length);
+  } catch (e) {
+    if (e.session) { msg($("login-msg"), "err", t("sessionExpired")); return logout(); }
+    log("Could not load crossing list:", e.message);
+  }
+  if (!state.site.areas) return;
+  const sel = $("area");
+  sel.innerHTML = `<option>${esc(t("loadingAreas"))}</option>`; sel.disabled = true;
+  try {
+    const areas = await apiGet(`Area/${cid}?deep=true&culture=en-US`);
+    state.areas = areas.map(a => ({ id: a.Id, name: (a.Name || "").trim(),
+        controllerIds: (a.ControllerIds || []).filter(id => !state.controllers || state.controllers[id]) }))
+      .filter(a => a.controllerIds.length).sort((a, b) => a.name.localeCompare(b.name, "da"));
+    fillAreas();
+    sel.disabled = false;
+    if (state.site.areas === "optional") $("area-box").classList.toggle("hidden", !state.areas.length);
+    log("Areas:", state.areas.map(a => a.name).join(", "));
+  } catch (e) {
+    sel.innerHTML = `<option>${esc(t("areasFailed"))}</option>`;
+    if (state.site.areas === "optional") { state.areas = null; $("area-box").classList.add("hidden"); }
+    if (e.session) { msg($("login-msg"), "err", t("sessionExpired")); return logout(); }
+    log("Could not load areas:", e.message);
+  }
+}
+function fillAreas() {
+  const sel = $("area"), cur = sel.value;
+  let last = cur; if (!last) try { last = localStorage.getItem("scadasig-last-area-" + state.site.id); } catch (e) {}
+  sel.innerHTML = (state.site.areas === "optional" ? `<option value="">${esc(t("allAreas"))}</option>` : "") + state.areas.map(a => `<option value="${esc(a.id)}"${a.id === last ? " selected" : ""}>${esc(a.name)} (${esc(t("crossingsN", { n: a.controllerIds.length }))})</option>`).join("");
+}
+
+/* --------------------------- FETCH --------------------------- */
+/* "2026-11-19" + "00:00:00" -> "2026-11-19T00:00:00+01:00" in the PC's local time (handles summer time) */
+function localIso(dateStr, timeStr) {
+  const d = new Date(`${dateStr}T${timeStr}`);
+  const off = -d.getTimezoneOffset(), sign = off >= 0 ? "+" : "-", a = Math.abs(off);
+  return `${dateStr}T${timeStr}${sign}${pad(Math.floor(a / 60))}:${pad(a % 60)}`;
+}
+/* OR-tree over the crossings' UUIDs (eDaptiva combines two conditions per OR) */
+function orTree(uuids) {
+  if (uuids.length === 1) return { Type: "100", Value: uuids[0], Column: "ControllerUUID" };
+  const m = Math.ceil(uuids.length / 2);
+  return { Type: "11", Left: orTree(uuids.slice(0, m)), Right: orTree(uuids.slice(m)) };
+}
+function buildFilter(from, to, sevs, page, uuids) {
+  const cond = [];
+  if (uuids && uuids.length) cond.push(orTree(uuids));
+  if (sevs.length === 1) cond.push({ Type: "100", Value: String(sevs[0]), Column: "Severity" });
+  else if (sevs.length === 2) cond.push({ Type: "11", Left: { Type: "100", Value: String(sevs[0]), Column: "Severity" }, Right: { Type: "100", Value: String(sevs[1]), Column: "Severity" } });
+  cond.push({ Type: "105", Value: localIso(from, "00:00:00"), Column: "EventStampOn" });
+  cond.push({ Type: "103", Value: localIso(to, "23:59:59"), Column: "EventStampOn" });
+  return { Conditions: cond, Sorting: [{ Column: "EventStampOn", SortingOrder: 1 }], PageSize: PAGE_SIZE, Page: page };
+}
+async function apiGet(path) {
+  const h = { "Authorization": "Bearer " + state.token, "X-Device-Id": state.deviceId };
+  if (state.csrf && state.useCsrf) h["X-Csrf-Token"] = state.csrf;
+  let res = await fetch(apiBase(state.site) + path, { headers: h });
+  if (res.status === 401 && state.csrf && !state.useCsrf) {   // older eDaptiva may want the CSRF token too
+    try { const r2 = await fetch(apiBase(state.site) + path, { headers: { ...h, "X-Csrf-Token": state.csrf } });
+      if (r2.status !== 401) { state.useCsrf = true; log("Using X-Csrf-Token from now on"); res = r2; } } catch (e) { log("Retry with CSRF failed:", e.message); }
+  }
+  if (res.status === 401) { const e = new Error("SESSION"); e.session = true; throw e; }
+  if (!res.ok) throw new Error(t("eDaptivaSaid", { s: `${res.status} ${res.statusText}` }));
+  return res.json();
+}
+
+async function fetchEvents(ev) {
+  ev.preventDefault();
+  const from = $("from").value, to = $("to").value;
+  const sevs = [4, 3].filter(s => $("sev-" + s).checked);
+  if (!sevs.length) return msg($("fetch-msg"), "err", t("errSev"));
+  if (from > to) return msg($("fetch-msg"), "err", t("errDates"));
+
+  let area = null, uuids = null;
+  if (state.site.areas === true || (state.site.areas === "optional" && state.areas && $("area").value)) {
+    if (!state.areas) return msg($("fetch-msg"), "err", t("errAreasNotLoaded"));
+    area = state.areas.find(a => a.id === $("area").value);
+    if (!area) return msg($("fetch-msg"), "err", t("errChooseArea"));
+    uuids = area.controllerIds.map(id => state.controllers[id] && state.controllers[id].uuid).filter(Boolean);
+    try { localStorage.setItem("scadasig-last-area-" + state.site.id, area.id); } catch (e) {}
+  }
+  const btn = $("fetch-btn"); btn.disabled = true;
+  const clientId = crypto.randomUUID ? crypto.randomUUID() : "00000000-0000-0000-0000-000000000000";
+  const histFrom = addDays(from, -7 * HISTORY_WEEKS);
+
+  // one chunk per history week + the period; a few chunks are fetched at the same time
+  const chunks = [];
+  for (let w = 0; w < HISTORY_WEEKS; w++) chunks.push([addDays(histFrom, 7 * w), addDays(histFrom, 7 * w + 6)]);
+  chunks.push([from, to]);
+  const all = []; let done = 0;
+  const t0 = performance.now();
+  const progress = () => msg($("fetch-msg"), "info", t("progress", { what: area ? `”${area.name}”` : t("data"), w: HISTORY_WEEKS, n: num(all.length), d: done, c: chunks.length }));
+  async function fetchChunk([cFrom, cTo]) {
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const rows = await apiGet(`EventArchive/${clientId}/all?filter=${encodeURIComponent(JSON.stringify(buildFilter(cFrom, cTo, sevs, page, uuids)))}&culture=en-US`);
+      all.push(...rows); progress();
+      if (rows.length < PAGE_SIZE) break;
+    }
+    done++; progress();
+  }
+  try {
+    progress();
+    const queue = [...chunks];
+    await Promise.all(Array.from({ length: PARALLEL }, async () => { while (queue.length) await fetchChunk(queue.shift()); }));
+    log(`Fetched ${all.length} events in ${((performance.now() - t0) / 1000).toFixed(1)} s` + (area ? ` (area ${area.name}, ${uuids.length} crossings)` : ""));
+
+    /* ---- connectivity: connection lost/restored events + latest status per controller ---- */
+    let comm = null;
+    const scope = state.controllers ? (area ? area.controllerIds.map(id => state.controllers[id]).filter(Boolean) : Object.values(state.controllers)) : [];
+    if (scope.length) {
+      try {
+        msg($("fetch-msg"), "info", t("checkingComm", { n: scope.length }));
+        const codeOr = { Type: "11", Left: { Type: "100", Value: COMM_LOST, Column: "MessageCode" }, Right: { Type: "100", Value: COMM_OK, Column: "MessageCode" } };
+        const commEvents = [];
+        await pool(chunks, PARALLEL, async ([cFrom, cTo]) => {
+          for (let page = 0; page < MAX_PAGES; page++) {
+            const cond = [codeOr, { Type: "105", Value: localIso(cFrom, "00:00:00"), Column: "EventStampOn" }, { Type: "103", Value: localIso(cTo, "23:59:59"), Column: "EventStampOn" }];
+            if (uuids) cond.unshift(orTree(uuids));
+            const rows = await apiGet(`EventArchive/${clientId}/all?filter=${encodeURIComponent(JSON.stringify({ Conditions: cond, Sorting: [{ Column: "EventStampOn", SortingOrder: 1 }], PageSize: PAGE_SIZE, Page: page }))}&culture=en-US`);
+            commEvents.push(...rows);
+            if (rows.length < PAGE_SIZE) break;
+          }
+        });
+        const latestOf = async (uuid, cond) => (await apiGet(`EventArchive/${clientId}/all?filter=${encodeURIComponent(JSON.stringify({ Conditions: [{ Type: "100", Value: uuid, Column: "ControllerUUID" }, ...cond], Sorting: [{ Column: "EventStampOn", SortingOrder: 1 }], PageSize: 1, Page: 0 }))}&culture=en-US`))[0];
+        const latest = {};
+        await pool(scope, 6, async (c) => {
+          const e = await latestOf(c.uuid, [codeOr]);
+          if (e) latest[c.uuid] = { t: parseT(e.EventStampOn), lost: e.MessageCode === COMM_LOST };
+          else latest[c.uuid] = (await latestOf(c.uuid, [])) ? { none: true } : { never: true };
+        });
+        comm = analyseComm(commEvents, latest, scope, from, to);
+        log(`Connectivity: ${commEvents.length} lost/restored events, ${comm.offlineNow.length} offline now, ${comm.never.length} without any events`);
+      } catch (e) {
+        if (e.session) throw e;
+        log("Connectivity check failed:", e.message);
+      }
+    }
+    msg($("fetch-msg"), "info", t("analysing", { n: num(all.length) }));
+    await new Promise(r => setTimeout(r, 30));
+    const crossings = area ? area.controllerIds.map(id => state.controllers[id].name)
+                           : (state.controllers ? Object.values(state.controllers).map(c => c.name) : null);
+    const report = analyse(all, from, to, sevs, crossings);
+    report.area = area ? area.name : null;
+    report.comm = comm;
+    report.ctrlInfo = scope;
+    report.site = state.site;
+    report.created = Date.now();
+    state.report = report;
+    state.data = { site: state.site.id, area: report.area, from, to, historyFrom: histFrom, severities: sevs, fetched: new Date().toISOString(), events: all };
+    showDoneMsg(report);
+    renderReport(report);
+  } catch (e) {
+    if (e.session) { msg($("login-msg"), "err", t("sessionExpired")); logout(); return; }
+    if (e instanceof TypeError) { log("Network/CORS error:", e.message); msg($("fetch-msg"), "err", t("errFetchCors")); }
+    else { log("Error:", e.message); msg($("fetch-msg"), "err", e.message); }
+  } finally { btn.disabled = false; }
+}
+function showDoneMsg(r) {
+  msg($("fetch-msg"), "ok", t("done", { n: num(r.cur.length), p: `${fmtDate(r.from)}–${fmtDate(r.to)}`, h: num(r.hist.length), w: HISTORY_WEEKS }));
+}
+
+/* --------------------------- ANALYSIS (language neutral) --------------------------- */
+const LAMP_CODES = new Set(["60005", "60006", "60007", "60010"]);
+const FAMILY_BY_CODE = { "60014": "detector", "60003": "crit", "60001": "power", "60026": "timeshift", "60024": "cycle", "60037": "pt" };
+
+/* Turn one raw eDaptiva event into what the report needs */
+function normalise(e) {
+  const code = String(e.MessageCode || "").split(":").pop();
+  const p = e.MessageParameters || [];
+  const msgTxt = e.Message || "";
+  let fam = FAMILY_BY_CODE[code] || (LAMP_CODES.has(code) ? "lamp" : "other"), comp = "", color = "";
+  if (fam === "detector") comp = String(p[0] ?? (msgTxt.match(/'([^']*)'/) || [])[1] ?? "");
+  if (fam === "lamp") {
+    comp = String(p[0] ?? (msgTxt.match(/Signal group:\s*([^,)]+)/) || [])[1] ?? "?");
+    color = code === "60010" ? "red" : ((msgTxt.match(/Color:\s*(\w+)/i) || [])[1] || "").toLowerCase().replace("amber", "yellow");
+  }
+  if (fam === "other") comp = msgTxt || e.MessageCode || "?";
+  const extra = (e.SecondaryEvents || []).map(s => {
+    const m = s.Message || "";
+    if (/Parasite voltage/i.test(m)) return { k: "parasite" };
+    const ina = m.match(/inactivity time:\s*(\d+)/i);
+    if (ina) return { k: "inactivity", v: ina[1] };
+    return { k: "raw", v: m };
+  });
+  const tms = parseT(e.EventStampOn);
+  const h = new Date(tms).getHours();
+  const ctrl = (e.ControllerName || "").trim() || "?";
+  return { id: e.Id, t: tms, ctrl, sev: e.Severity, code, fam, cat: catOf(fam), comp, color, extra, night: h >= 22 || h < 6, msg: msgTxt, rawCode: e.MessageCode,
+           key: [ctrl, fam, comp].join("|") };
+}
+
+function analyse(rawEvents, from, to, sevs, crossings) {
+  const seen = new Set(), evs = [];
+  for (const e of rawEvents) { const k = e.Id || JSON.stringify(e); if (!seen.has(k)) { seen.add(k); evs.push(normalise(e)); } }
+  evs.sort((a, b) => a.t - b.t);
+
+  const pStart = dayStart(from), pEnd = dayStart(to, 1), hStart = dayStart(from, -7 * HISTORY_WEEKS);
+  const periodDays = Math.round((pEnd - pStart) / 864e5);
+  const cur = evs.filter(e => e.t >= pStart && e.t < pEnd);
+  const hist = evs.filter(e => e.t >= hStart && e.t < pStart);
+  const weekIdx = (tm) => Math.floor((pStart - tm) / (7 * 864e5)); // 0 = week just before the period
+
+  /* incidents: events on one crossing within INCIDENT_GAP_S seconds of each other */
+  const incidents = [], byCtrl = {};
+  for (const e of cur) (byCtrl[e.ctrl] = byCtrl[e.ctrl] || []).push(e);
+  for (const [ctrl, list] of Object.entries(byCtrl)) {
+    let inc = null;
+    for (const e of list) {
+      if (inc && e.t - inc.end <= INCIDENT_GAP_S * 1000) { inc.events.push(e); inc.end = e.t; }
+      else { inc = { ctrl, start: e.t, end: e.t, events: [e] }; incidents.push(inc); }
+      e.inc = inc;
+    }
+  }
+  for (const inc of incidents) {
+    const parts = {}; for (const e of inc.events) parts[e.fam + "|" + e.comp] = { fam: e.fam, comp: e.comp };
+    inc.parts = Object.values(parts).sort((a, b) => (a.fam === "crit") - (b.fam === "crit"));
+    inc.sigKey = inc.parts.map(p => p.fam + "|" + p.comp).join("+");
+    inc.detectors = inc.parts.filter(p => p.fam === "detector").map(p => p.comp);
+    inc.hasCrit = inc.events.some(e => e.fam === "crit");
+  }
+  const patterns = {};
+  for (const inc of incidents) { const k = inc.ctrl + "#" + inc.sigKey; (patterns[k] = patterns[k] || { ctrl: inc.ctrl, parts: inc.parts, list: [] }).list.push(inc); }
+  const patternList = Object.values(patterns).sort((a, b) => b.list.length - a.list.length);
+
+  /* faults (crossing + type + component) */
+  const faults = {};
+  const mk = (e) => faults[e.key] = faults[e.key] || { key: e.key, ctrl: e.ctrl, fam: e.fam, cat: e.cat, comp: e.comp,
+    cur: [], weeks: new Array(HISTORY_WEEKS).fill(0), histTotal: 0, sev: 0, colors: {}, extras: {} };
+  for (const e of cur) {
+    const f = mk(e); f.cur.push(e); f.sev = Math.max(f.sev, e.sev);
+    if (e.color) f.colors[e.color] = (f.colors[e.color] || 0) + 1;
+    for (const x of e.extra) { const k = x.k === "raw" ? "raw:" + x.v : x.k; f.extras[k] = (f.extras[k] || 0) + 1; }
+  }
+  for (const e of hist) { const f = mk(e); const w = weekIdx(e.t); if (w >= 0 && w < HISTORY_WEEKS) f.weeks[w]++; f.histTotal++; }
+
+  const faultList = Object.values(faults).map(f => {
+    const n = f.cur.length, wp = f.weeks.filter(x => x > 0).length;
+    const days = new Set(f.cur.map(e => dayKey(e.t))).size;
+    const avg = f.histTotal / HISTORY_WEEKS, perWeek = n * 7 / periodDays;
+    const status = [];
+    if (n === 0) { if (wp >= 2) status.push("gone"); }
+    else {
+      if (n / periodDays > FLAP_PER_DAY) status.push("flap");
+      if (wp >= PERSIST_WEEKS) status.push("persist"); else if (wp >= 1) status.push("recur"); else status.push("new");
+      if (wp >= 1 && n >= 3 && perWeek > 2 * avg) status.push("rising");
+      if (n >= 3 || days >= 2) status.push("repeat");
+    }
+    const nightShare = n ? f.cur.filter(e => e.night).length / n : 0;
+    const withCrit = f.fam === "crit" ? 0 : f.cur.filter(e => e.inc && e.inc.hasCrit).length;
+    return { ...f, n, wp, days, avg, status, nightShare, withCrit, last: n ? f.cur[n - 1].t : null };
+  });
+  const rank = (f) => (f.status.includes("flap") ? -1 : f.status.includes("persist") ? 0 : f.status.includes("rising") ? 1 : f.status.includes("recur") ? 2 : 3) * 1000 - f.n - (f.sev === 4 ? 500 : 0);
+  const active = faultList.filter(f => f.n > 0).sort((a, b) => rank(a) - rank(b));
+  const gone = faultList.filter(f => f.status.includes("gone")).sort((a, b) => b.wp - a.wp);
+
+  /* per crossing */
+  const ctrls = {};
+  const blank = (name) => ({ name, n: 0, crit: 0, err: 0, hist: 0, lamp: 0, det: 0, sys: 0 });
+  for (const name of crossings || []) ctrls[name] = ctrls[name] || blank(name);
+  for (const e of cur) { const c = ctrls[e.ctrl] = ctrls[e.ctrl] || blank(e.ctrl); c.n++; c[e.cat]++; e.sev === 4 ? c.crit++ : c.err++; }
+  for (const e of hist) { const c = ctrls[e.ctrl] = ctrls[e.ctrl] || blank(e.ctrl); c.hist++; }
+  const incPerCtrl = {}; for (const i of incidents) incPerCtrl[i.ctrl] = (incPerCtrl[i.ctrl] || 0) + 1;
+  const ctrlList = Object.values(ctrls).map(c => ({ ...c, avg: c.hist / HISTORY_WEEKS, incidents: incPerCtrl[c.name] || 0 }))
+    .sort((a, b) => b.n - a.n || b.avg - a.avg);
+
+  /* weekly series: history weeks + the period */
+  const weekly = [];
+  const byCat = (list) => { const o = { lamp: 0, det: 0, sys: 0 }; for (const e of list) o[e.cat]++; return o; };
+  for (let w = HISTORY_WEEKS - 1; w >= 0; w--) { const l = hist.filter(e => weekIdx(e.t) === w); weekly.push({ start: pStart - (w + 1) * 7 * 864e5, count: l.length, cats: byCat(l), cur: false }); }
+  weekly.push({ start: null, count: cur.length, cats: byCat(cur), cur: true });
+
+  /* per category */
+  const cats = {};
+  for (const c of CATS) {
+    const ce = cur.filter(e => e.cat === c);
+    cats[c] = { n: ce.length, crit: ce.filter(e => e.sev === 4).length, avg: hist.filter(e => e.cat === c).length / HISTORY_WEEKS,
+                ctrls: new Set(ce.map(e => e.ctrl)).size, top: active.filter(f => f.cat === c).slice().sort((a, b) => b.n - a.n).slice(0, 3),
+                faults: active.filter(f => f.cat === c).length };
+  }
+
+  return { from, to, sevs, periodDays, cur, hist, incidents, patternList, active, gone, ctrlList, weekly, cats,
+           crossingsTotal: crossings ? crossings.length : null,
+           baselinePerWeek: hist.length / HISTORY_WEEKS, curPerWeek: cur.length * 7 / periodDays };
+}
+
+/* --------------------------- CONNECTIVITY ANALYSIS --------------------------- */
+function analyseComm(rawEvents, latest, scope, from, to) {
+  const pStart = dayStart(from), pEnd = dayStart(to, 1), now = Date.now(), pEndEff = Math.min(pEnd, now);
+  const periodDays = Math.round((pEnd - pStart) / 864e5);
+  const seen = new Set(), byUuid = {};
+  for (const e of rawEvents) {
+    if (seen.has(e.Id)) continue; seen.add(e.Id);
+    (byUuid[e.ControllerUUID] = byUuid[e.ControllerUUID] || []).push({ t: parseT(e.EventStampOn), lost: e.MessageCode === COMM_LOST });
+  }
+  const rows = scope.map(c => {
+    const evs = (byUuid[c.uuid] || []).sort((a, b) => a.t - b.t);
+    const lat = latest[c.uuid] || {};
+    // state at the start of the period
+    const before = evs.filter(e => e.t < pStart);
+    let offline = before.length ? before[before.length - 1].lost : (lat.t != null && lat.t < pStart ? lat.lost : false);
+    let offStart = offline ? pStart : null, offMs = 0, drops = 0;
+    for (const e of evs) {
+      if (e.t < pStart || e.t >= pEnd) continue;
+      if (e.lost) { drops++; if (!offline) { offline = true; offStart = e.t; } }
+      else if (offline) { offMs += e.t - offStart; offline = false; offStart = null; }
+    }
+    if (offline && offStart != null) offMs += Math.max(0, pEndEff - offStart);
+    const weeks = new Array(HISTORY_WEEKS).fill(0);
+    for (const e of evs) if (e.lost && e.t < pStart) { const w = Math.floor((pStart - e.t) / (7 * 864e5)); if (w < HISTORY_WEEKS) weeks[w]++; }
+    const len = Math.max(1, pEndEff - pStart);
+    const status = lat.never ? "never" : lat.none ? "online" : lat.t == null ? "unknown" : lat.lost ? "offline" : "online";
+    return { name: c.name || c.uuid.slice(0, 8), uuid: c.uuid, status, since: status === "offline" ? lat.t : null, drops, weeks,
+             offMs, len, uptime: Math.max(0, 1 - offMs / len), unstable: drops / periodDays >= UNSTABLE_PER_DAY };
+  });
+  const order = (r) => r.status === "offline" ? 0 : r.status === "never" ? 1 : r.unstable ? 2 : r.drops ? 3 : r.weeks.some(Boolean) ? 4 : 5;
+  rows.sort((a, b) => order(a) - order(b) || (a.since || 0) - (b.since || 0) || b.drops - a.drops || b.offMs - a.offMs);
+  const counted = rows.filter(r => r.status !== "never");
+  const ctrlMs = counted.reduce((s, r) => s + r.len, 0), offTot = counted.reduce((s, r) => s + r.offMs, 0);
+  const avail = { value: ctrlMs ? Math.max(0, 1 - offTot / ctrlMs) : null, offMs: offTot, n: counted.length,
+                  periodMs: Math.max(1, pEndEff - pStart), periodStart: pStart, periodEnd: pEndEff,
+                  down: counted.filter(r => r.offMs > 0).sort((a, b) => a.uptime - b.uptime || b.offMs - a.offMs) };
+  return { rows, avail, total: rows.length, offlineNow: rows.filter(r => r.status === "offline"), never: rows.filter(r => r.status === "never"),
+           unstable: rows.filter(r => r.unstable && r.status !== "offline"), periodDays };
+}
+
+/* --------------------------- TEXT FOR FAULTS --------------------------- */
+const famLabel = (fam, comp) => fam === "other" ? comp : (L().fam[fam] || fam);
+const compLabel = (fam, comp) => fam === "lamp" ? t("signalGroup", { g: comp }) : fam === "other" ? "" : comp;
+const faultLabel = (f) => { const c = compLabel(f.fam, f.comp); return c ? `${famLabel(f.fam, f.comp)} – ${c}` : famLabel(f.fam, f.comp); };
+const extraLabel = (k, v) => k.startsWith("raw:") ? k.slice(4) : k === "raw" ? v : (L().extra[k] || k) + (v ? " " + v : "");
+
+/* automatic observations, most important first (built in the current language) */
+function insights(r) {
+  const out = [], F = L();
+  if (r.comm) {
+    const c = r.comm, now = Date.now();
+    if (c.offlineNow.length) out.push({ lvl: "crit", html: F.insOffline(c.offlineNow.length,
+      c.offlineNow.map(x => `${esc(x.name)} (${esc(F.since)} ${esc(fmtSince(x.since))}, ${esc(fmtDur(now - x.since))})`).join("; ")) });
+    if (c.never.length) out.push({ lvl: "warn", html: F.insNever(c.never.length, c.never.map(x => esc(x.name)).join(", ")) });
+    for (const x of c.unstable.slice(0, 3)) out.push({ lvl: "warn", html: F.insUnstable(esc(x.name), num(x.drops), esc(fmtDur(x.offMs))) });
+  }
+  const flap = r.active.filter(f => f.status.includes("flap"));
+  if (flap.length) {
+    const nFlap = flap.reduce((s, f) => s + f.n, 0), byC = {};
+    for (const f of flap) (byC[f.ctrl] = byC[f.ctrl] || []).push(f);
+    const list = Object.entries(byC).map(([c, l]) => `${esc(c)} (${l.map(f => `${esc(compLabel(f.fam, f.comp) || famLabel(f.fam, f.comp))} ${num(f.n)}×`).join(", ")})`).join("; ");
+    out.push({ lvl: "crit", html: F.insFlap(flap.length, pct(nFlap / r.cur.length), list, FLAP_PER_DAY) });
+  }
+  for (const p of r.patternList.filter(p => p.list.length >= 3 && p.list.some(i => i.events.length >= 2) && p.list[0].detectors.length < 3).slice(0, 4)) {
+    const days = [...new Set(p.list.map(i => fmtD(i.start)))].join(", ");
+    const sig = p.parts.map(x => faultLabel(x)).join(" + ");
+    const evs = p.list.flatMap(i => i.events);
+    const extras = [...new Set(evs.flatMap(e => e.extra.map(x => extraLabel(x.k, x.k === "raw" ? x.v : ""))))];
+    out.push({ lvl: evs.some(e => e.sev === 4) ? "crit" : "warn",
+      html: F.insPattern(esc(p.ctrl), esc(sig), p.list.length, esc(days)) + (extras.length ? F.insExtra(esc(extras.join(", "))) : "") +
+            (p.parts.length > 1 && p.parts.some(x => x.fam === "crit") ? F.insCritFollow : "") });
+  }
+  const bursts = {};
+  for (const inc of r.incidents) if (inc.detectors.length >= 3) (bursts[inc.ctrl] = bursts[inc.ctrl] || []).push(inc);
+  for (const [ctrl, list] of Object.entries(bursts).sort((a, b) => b[1].length - a[1].length).slice(0, 3)) {
+    const big = list.reduce((m, i) => i.detectors.length > m.detectors.length ? i : m, list[0]);
+    const dets = esc(big.detectors.slice(0, 8).join(", ") + (big.detectors.length > 8 ? " …" : ""));
+    out.push({ lvl: "warn", html: `<b>${esc(ctrl)}:</b> ` + (list.length === 1
+      ? F.insBurstOne(big.detectors.length, Math.round((big.end - big.start) / 1000), esc(fmtDT(big.start)), dets)
+      : F.insBurstMany(list.length, big.detectors.length, esc(fmtDT(big.start)), dets)) + F.insBurstTail });
+  }
+  const persist = {};
+  for (const f of r.active.filter(f => f.status.includes("persist"))) (persist[f.ctrl + "|" + f.fam] = persist[f.ctrl + "|" + f.fam] || []).push(f);
+  for (const list of Object.values(persist).slice(0, 5)) {
+    const f0 = list[0];
+    if (list.length === 1) out.push({ lvl: "crit", html: F.insPersistOne(esc(f0.ctrl), esc(faultLabel(f0)), f0.wp, HISTORY_WEEKS, num(f0.n)) });
+    else {
+      const items = list.map(f => `${compLabel(f.fam, f.comp) || famLabel(f.fam, f.comp)} (${f.wp}/${HISTORY_WEEKS} ${F.weeksWord}, ${num(f.n)}× ${F.nowWord})`).join(", ");
+      out.push({ lvl: "crit", html: F.insPersistMany(esc(f0.ctrl), list.length, esc(F.famPlural[f0.fam] || F.famPlural.other), esc(items), PERSIST_WEEKS, HISTORY_WEEKS) });
+    }
+  }
+  for (const f of r.active.filter(f => f.status.includes("rising") && !f.status.includes("persist")).slice(0, 3))
+    out.push({ lvl: "warn", html: F.insRising(esc(f.ctrl), esc(faultLabel(f)), num(f.n), num(f.avg, 1)) });
+  for (const f of r.active.filter(f => f.n >= 3 && f.nightShare >= 0.75).slice(0, 3))
+    out.push({ lvl: "", html: F.insNight(esc(f.ctrl), esc(faultLabel(f)), pct(f.nightShare)) });
+  if (r.gone.length) out.push({ lvl: "", html: F.insGone(r.gone.length) });
+  out.push({ lvl: "", html: r.hist.length ? F.insTotal(num(r.cur.length), num(r.curPerWeek), num(r.baselinePerWeek), HISTORY_WEEKS) : F.insNoHist(HISTORY_WEEKS) });
+  return out;
+}
+
+/* --------------------------- RENDER --------------------------- */
+function spark(weeks, now) {
+  const vals = [...weeks].reverse().concat([now]);
+  const mx = Math.max(1, ...vals);
+  return `<span class="spark" title="${esc(t("sparkTitle", { v: vals.join(" / ") }))}">` +
+    vals.map((v, i) => `<span class="${i === vals.length - 1 ? "cur" : v ? "" : "z"}" style="height:${v ? Math.max(3, v / mx * 20) : 2}px"></span>`).join("") + "</span>";
+}
+function weeklyChart(weekly) {
+  const W = 760, H = 190, Lp = 46, B = 30, T = 16, n = weekly.length, ih = H - B - T, cw = (W - Lp) / n, bw = cw * 0.6;
+  const mx = Math.max(5, ...weekly.map(w => w.count));
+  const top = mx <= 10 ? Math.ceil(mx / 2) * 2 : Math.ceil(mx / 10) * 10;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(t("chartAria"))}">`;
+  for (const v of [0, top / 2, top]) { const y = T + ih - v / top * ih; s += `<line x1="${Lp}" x2="${W}" y1="${y}" y2="${y}" stroke="#e2e6ea"/><text x="${Lp - 6}" y="${y + 4}" font-size="11" fill="#79838d" text-anchor="end">${num(v)}</text>`; }
+  weekly.forEach((w, i) => {
+    const label = w.cur ? t("periodLbl") : fmtD(w.start);
+    const x = Lp + i * cw + (cw - bw) / 2, cx = Lp + i * cw + cw / 2, h = w.count / top * ih, y = T + ih - h;
+    let yy = T + ih;
+    const tip = `${label}: ${num(w.count)} (${CATS.map(c => `${L().catShort[c]} ${num(w.cats[c])}`).join(", ")})`;
+    for (const c of CATS) {
+      const hc = w.cats[c] / top * ih; if (hc <= 0) continue; yy -= hc;
+      s += `<rect x="${x}" y="${yy}" width="${bw}" height="${hc}" fill="${CAT_COLOR[c]}" fill-opacity="${w.cur ? 1 : 0.5}"><title>${esc(tip)}</title></rect>`;
+    }
+    if (h > 0 && w.cur) s += `<rect x="${x - 1.5}" y="${y - 1.5}" width="${bw + 3}" height="${h + 1.5}" fill="none" stroke="#1d2329" stroke-width="1.5"/>`;
+    s += `<text x="${cx}" y="${y - 4}" font-size="11" fill="#4a545e" text-anchor="middle">${num(w.count)}</text>`;
+    s += `<text x="${cx}" y="${H - B + 16}" font-size="11" fill="#4a545e" text-anchor="middle" ${w.cur ? 'font-weight="700"' : ""}>${esc(label)}</text>`;
+  });
+  return s + `<line x1="${Lp}" x2="${W}" y1="${T + ih}" y2="${T + ih}" stroke="#79838d"/></svg>`;
+}
+function delta(n, base) {
+  if (!base) return n ? esc(t("noPrev")) : "";
+  const p = (n - base) / base;
+  const cls = p > 0.15 ? "up" : p < -0.15 ? "down" : "";
+  return `<span class="${cls}">${p > 0 ? "▲" : p < 0 ? "▼" : ""} ${pct(Math.abs(p))}</span> ${esc(t("vsAvg", { b: base >= 100 ? num(base) : num(base, 1) }))}`;
+}
+
+/* controllers with no fault events – and (if known) not offline / never connected */
+function noFaultCount(r) {
+  const withFaults = new Set(r.ctrlList.filter(c => c.n).map(c => c.name));
+  const bad = new Set(r.comm ? r.comm.rows.filter(x => x.status === "offline" || x.status === "never").map(x => x.name) : []);
+  return r.ctrlList.filter(c => !withFaults.has(c.name) && !bad.has(c.name)).length;
+}
+function renderComm(r) {
+  const c = r.comm, F = L();
+  if (!c) return "";
+  const shown = c.rows.filter(x => x.status !== "online" || x.drops || x.weeks.some(Boolean));
+  const okCount = c.total - shown.length;
+  let h = renderAvail(r) + `<h3>${esc(t("hComm"))}</h3><p class="note">${esc(t("commNote"))}</p>`;
+  if (!shown.length) return h + `<p>${esc(t("commAllOk", { n: c.total }))}</p>`;
+  const now = Date.now();
+  const st = (x) => x.status === "offline" ? `<span class="badge b-offline">${esc(F.cs.offline)}</span><br><span class="small">${esc(F.since)} ${esc(fmtSince(x.since))} (${esc(fmtDur(now - x.since))})</span>`
+    : `<span class="badge b-${x.status}">${esc(F.cs[x.status])}</span>`;
+  h += `<div class="tablewrap"><table><thead><tr><th>${esc(t("thCrossing"))}</th><th>${esc(t("thStatusNow"))}</th><th class="n">${esc(t("thDrops"))}</th><th>${esc(t("thWeekly"))}</th><th class="n">${esc(t("thOffTime"))}</th><th class="n">${esc(t("thUptime"))}</th></tr></thead><tbody>` +
+    shown.map(x => `<tr><td>${esc(x.name)}</td><td>${st(x)}${x.unstable ? ` <span class="badge b-unstable">${esc(F.cs.unstable)}</span>` : ""}</td>
+      <td class="n"><b>${num(x.drops)}</b></td><td>${spark(x.weeks, x.drops)}</td>
+      <td class="n">${x.status === "never" ? "–" : x.offMs ? esc(fmtDur(x.offMs)) : "0"}</td><td class="n">${x.status === "never" ? "–" : esc(pct1(x.uptime))}</td></tr>`).join("") +
+    `</tbody></table></div>`;
+  if (okCount) h += `<p class="small">${esc(t("commOthersOk", { n: okCount }))}</p>`;
+  return h;
+}
+function renderAvail(r) {
+  const a = r.comm && r.comm.avail; if (!a || a.value == null) return "";
+  const per = fmtDur(a.periodMs);
+  let h = `<h3>${esc(t("hAvail"))}</h3><p class="note">${esc(t("availNote", { a: fmtDate(r.from), b: fmtDate(r.to), d: per }))}</p>`;
+  if (!a.down.length) return h + `<p>${esc(t("availAll", { n: a.n }))}</p>`;
+  h += `<p>${esc(t("availFleet", { n: a.n, p: pct1(a.value), d: fmtDur(a.offMs) }))}</p>`;
+  const col = (u) => u < 0.9 ? "#c0392b" : u < 0.99 ? "#d9822b" : "#2e8b57";
+  h += `<div class="tablewrap"><table class="avail"><thead><tr><th>${esc(t("thCrossing"))}</th><th>${esc(t("thStatusNow"))}</th><th class="n">${esc(t("thOffOf"))}</th><th class="n">${esc(t("thUptime"))}</th><th></th></tr></thead><tbody>` +
+    a.down.map(x => `<tr><td>${esc(x.name)}</td><td><span class="badge b-${x.status}">${esc(L().cs[x.status] || x.status)}</span></td>
+      <td class="n">${esc(t("offOf", { x: fmtDur(x.offMs), y: fmtDur(x.len) }))}</td><td class="n"><b>${esc(pct1(x.uptime))}</b></td>
+      <td><span class="abar"><span style="width:${(x.uptime * 100).toFixed(1)}%;background:${col(x.uptime)}"></span></span></td></tr>`).join("") +
+    `</tbody></table></div>`;
+  return h;
+}
+const pct1 = (x) => { const v = x * 100, s = v >= 99.95 || v === 0 ? num(v) : num(v, 1); return LANG === "da" ? `${s} %` : `${s}%`; };
+
+/* ---- the three fault categories: share bar + one card each ---- */
+function renderTypes(r) {
+  const F = L(), total = r.cur.length;
+  let h = `<h3>${esc(t("hTypes"))}</h3><p class="note">${esc(t("typesNote"))}</p>`;
+  h += `<div class="catbar">` + CATS.filter(c => r.cats[c].n).map(c => {
+    const p = r.cats[c].n / total;
+    return `<div style="flex:${r.cats[c].n};background:${CAT_COLOR[c]}" title="${esc(F.cat[c])}: ${num(r.cats[c].n)} (${pct(p)})">${p >= 0.08 ? esc(pct(p)) : ""}</div>`;
+  }).join("") + (total ? "" : `<div style="flex:1;background:#e2e6ea"></div>`) + `</div>`;
+  h += `<div class="cats">` + CATS.map(c => {
+    const x = r.cats[c];
+    return `<div class="catcard" style="border-top-color:${CAT_COLOR[c]}">
+      <div class="catcard-h">${catChip(c, F.cat[c])}</div>
+      <div class="v">${num(x.n)}</div>
+      <div class="d">${total ? esc(t("typesShare", { p: pct(x.n / total) })) + " · " : ""}${delta(x.n * 7 / r.periodDays, x.avg)}</div>
+      <div class="d">${x.n ? esc(t("typesOn", { n: x.ctrls, f: x.faults })) : esc(t("typesNone"))}${x.crit ? ` · <span class="up">${num(x.crit)} Critical</span>` : ""}</div>
+      ${x.top.length ? `<ul class="cat-top">${x.top.map(f => `<li><span>${esc(compLabel(f.fam, f.comp) || famLabel(f.fam, f.comp))}<br><span class="small">${esc(f.ctrl)}</span></span><b>${num(f.n)}×</b></li>`).join("")}</ul>` : ""}
+    </div>`;
+  }).join("") + `</div>`;
+  return h;
+}
+/* filter buttons above a table: rows with data-cat are shown/hidden (self-contained – also used in the e-mailed file) */
+function bindCatFilters(root) {
+  for (const bar of root.querySelectorAll(".catfilter")) {
+    const table = root.querySelector("#" + bar.dataset.for); if (!table) continue;
+    for (const b of bar.querySelectorAll("button")) b.addEventListener("click", () => {
+      for (const x of bar.querySelectorAll("button")) x.classList.toggle("on", x === b);
+      for (const tr of table.querySelectorAll("tbody tr")) tr.style.display = b.dataset.cat === "all" || tr.dataset.cat === b.dataset.cat ? "" : "none";
+    });
+  }
+}
+
+function renderReport(r) {
+  const F = L(), site = r.site, W = HISTORY_WEEKS;
+  const badge = (s) => `<span class="badge b-${s}">${esc(F.st[s])}</span>`;
+  const sevTxt = r.sevs.map(s => SEVERITY[s]).join(" + ");
+  const headName = r.area || siteName(site);
+  const sub = [r.area ? (site.short || siteName(site)) : null, t("subPeriod", { a: fmtDate(r.from), b: fmtDate(r.to) }), t("subSev", { s: sevTxt }),
+               t("subCompared", { w: W }), t("subMade", { d: fmtFull(r.created) })].filter(Boolean);
+  let h = `<div class="rep-head"><h2>${esc(t("repTitle", { name: headName }))}</h2><div class="sub">${esc(sub.join(" · "))}</div></div>`;
+
+  const crit = r.cur.filter(e => e.sev === 4).length;
+  const repeating = r.active.filter(f => f.status.includes("persist") || f.status.includes("recur")).length;
+  const withFaults = r.ctrlList.filter(c => c.n).length;
+  h += `<div class="tiles">
+    <div class="tile"><div class="k">${esc(t("tEvents"))}</div><div class="v">${num(r.cur.length)}</div><div class="d">${delta(r.curPerWeek, r.baselinePerWeek)}</div></div>
+    <div class="tile"><div class="k">${esc(t("tCrit"))}</div><div class="v">${num(crit)}</div><div class="d">${esc(t("tCritSub", { n: num(r.cur.length - crit) }))}</div></div>
+    ${r.crossingsTotal ? `<div class="tile"><div class="k">${esc(t("tNoFault"))}</div><div class="v">${esc(t("tNoFaultV", { a: noFaultCount(r), b: r.crossingsTotal }))}</div><div class="d">${esc(t("inPeriod"))}</div></div>` : ""}
+    ${r.comm ? `<div class="tile"><div class="k">${esc(t("tOffline"))}</div><div class="v${r.comm.offlineNow.length ? " up" : ""}">${esc(t("tNoFaultV", { a: r.comm.offlineNow.length, b: r.comm.total }))}</div><div class="d">${esc(t("tOfflineSub", { n: r.comm.never.length }))}</div></div>` : ""}
+    ${r.comm && r.comm.avail && r.comm.avail.value != null ? `<div class="tile"><div class="k">${esc(t("tAvail"))}</div><div class="v${r.comm.avail.value < 0.99 ? " up" : ""}">${esc(pct1(r.comm.avail.value))}</div><div class="d">${esc(r.comm.avail.down.length ? t("tAvailSub", { n: r.comm.avail.down.length }) : t("tAvailSubNone"))}</div></div>` : ""}
+    <div class="tile"><div class="k">${esc(t("tFaults"))}</div><div class="v">${num(r.active.length)}</div><div class="d">${esc(t("tFaultsSub", { c: withFaults, i: num(r.incidents.length) }))}</div></div>
+    <div class="tile"><div class="k">${esc(t("tRepeat"))}</div><div class="v">${num(repeating)}</div><div class="d">${esc(t("tRepeatSub"))}</div></div>
+  </div>`;
+
+  h += `<h3>${esc(t("hInsights"))}</h3><ul class="insights">${insights(r).map(i => `<li class="${i.lvl}">${i.html}</li>`).join("")}</ul>`;
+  h += renderTypes(r);
+  h += renderMapSection(r);
+  h += renderComm(r);
+
+  const legend = [["flap", t("defFlap", { n: FLAP_PER_DAY })], ["persist", t("defPersist", { p: PERSIST_WEEKS, w: W })], ["recur", t("defRecur", { p1: PERSIST_WEEKS - 1, w: W })],
+                  ["new", t("defNew", { w: W })], ["repeat", t("defRepeat")]].map(([k, d]) => `<b>${esc(F.st[k])}</b> = ${esc(d)}`).join(" · ");
+  const nByCat = (c) => r.active.filter(f => f.cat === c).length;
+  h += `<h3>${esc(t("hFaults"))}</h3><p class="note">${esc(t("faultsNote", { w: W }))} ${legend}.</p>
+    <div class="catfilter noprint" data-for="faults-table"><button type="button" class="on" data-cat="all">${esc(t("filterAll"))} <b>${r.active.length}</b></button>${
+      CATS.map(c => `<button type="button" data-cat="${c}">${catChip(c)} <b>${nByCat(c)}</b></button>`).join("")}</div>
+    <div class="tablewrap"><table id="faults-table"><thead><tr><th>${esc(t("thCrossing"))}</th><th>${esc(t("thFault"))}</th><th class="n">${esc(t("thCount"))}</th><th class="n">${esc(t("thDays"))}</th><th>${esc(t("thWeekly"))}</th><th class="n">${esc(t("thWeeksBefore"))}</th><th>${esc(t("thStatus"))}</th><th>${esc(t("thExtra"))}</th><th>${esc(t("thLast"))}</th></tr></thead><tbody>` +
+    r.active.map(f => {
+      const c = compLabel(f.fam, f.comp);
+      const colors = Object.entries(f.colors).map(([k, v]) => `${F.color[k] || k} ${v}×`).join(", ");
+      const extras = Object.entries(f.extras).map(([k, v]) => `${extraLabel(k)} (${v})`).join(", ");
+      return `<tr data-cat="${f.cat}"><td>${esc(f.ctrl)}</td><td>${catIcon(f.cat)}${f.sev === 4 ? '<span class="sev sev-4">Critical</span> ' : ""}${esc(famLabel(f.fam, f.comp))}${c ? ` <code>${esc(c)}</code>` : ""}${
+        colors ? `<br><span class="small">${esc(colors)}</span>` : ""}${f.withCrit ? `<br><span class="small">${esc(t("withCrit", { n: f.withCrit }))}</span>` : ""}</td>
+      <td class="n"><b>${num(f.n)}</b></td><td class="n">${f.days}</td><td>${spark(f.weeks, f.n)}</td><td class="n">${f.wp}/${W}</td>
+      <td>${f.status.map(badge).join("")}</td><td class="small">${esc(extras)}</td><td>${esc(fmtDT(f.last))}</td></tr>`;
+    }).join("") + `</tbody></table></div>`;
+
+  const multi = r.patternList.filter(p => p.list.some(i => i.events.length >= 2)).slice(0, 25);
+  if (multi.length) {
+    h += `<h3>${esc(t("hTogether"))}</h3><p class="note">${esc(t("togetherNote", { s: INCIDENT_GAP_S }))}</p>
+      <div class="tablewrap"><table><thead><tr><th>${esc(t("thCrossing"))}</th><th>${esc(t("thSequence"))}</th><th class="n">${esc(t("thTimes"))}</th><th>${esc(t("thWhen"))}</th></tr></thead><tbody>` +
+      multi.map(p => `<tr><td>${esc(p.ctrl)}</td><td>${esc(p.parts.map(x => faultLabel(x)).join(" + "))}</td><td class="n"><b>${p.list.length}</b></td>
+        <td class="small">${esc(p.list.slice(0, 12).map(i => fmtDT(i.start)).join(" · "))}${p.list.length > 12 ? " …" : ""}</td></tr>`).join("") + `</tbody></table></div>`;
+  }
+
+  h += `<h3>${esc(t("hWeekly"))}</h3>${weeklyChart(r.weekly)}<div class="tlc-legend">${CATS.map(c => catChip(c, L().cat[c])).join("")}<span class="small">${esc(t("weeklyLegend"))}</span></div>
+    <p class="small">${esc(t("weeklyNote", { w: W }) + (r.periodDays !== 7 ? t("periodDaysNote", { n: r.periodDays }) : ""))}</p>`;
+
+  if (r.gone.length) {
+    h += `<h3>${esc(t("hGone"))}</h3><p class="note">${esc(t("goneNote", { w: W }))}</p>
+      <div class="tablewrap"><table><thead><tr><th>${esc(t("thCrossing"))}</th><th>${esc(t("thFault"))}</th><th>${esc(t("thWeekly"))}</th><th class="n">${esc(t("thWeeksBefore"))}</th></tr></thead><tbody>` +
+      r.gone.map(f => `<tr><td>${esc(f.ctrl)}</td><td>${esc(faultLabel(f))}</td><td>${spark(f.weeks, 0)}</td><td class="n">${f.wp}/${W}</td></tr>`).join("") + `</tbody></table></div>`;
+  }
+
+  const shown = r.cur.length > EVENT_LIST_MAX ? r.cur.slice(-EVENT_LIST_MAX) : r.cur;
+  const summary = r.cur.length > EVENT_LIST_MAX ? t("showLatest", { m: EVENT_LIST_MAX, n: num(r.cur.length) }) : t("showN", { n: r.cur.length });
+  h += `<h3>${esc(t("hAll"))}</h3><details><summary class="noprint">${esc(summary)}</summary><div class="tablewrap"><table>
+    <thead><tr><th>${esc(t("thTime"))}</th><th>${esc(t("thCrossing"))}</th><th>${esc(t("thSeverity"))}</th><th>${esc(t("thMessage"))}</th><th>${esc(t("thExtra"))}</th></tr></thead><tbody>` +
+    [...shown].reverse().map(e => `<tr><td>${esc(fmtFull(e.t))}</td><td>${esc(e.ctrl)}</td><td><span class="sev sev-${e.sev}">${esc(SEVERITY[e.sev] || e.sev)}</span></td>
+      <td>${esc(e.msg)} <span class="small">${esc(e.rawCode)}</span></td><td class="small">${esc(e.extra.map(x => extraLabel(x.k, x.v)).join(", "))}</td></tr>`).join("") + `</tbody></table></div></details>`;
+
+  $("report").innerHTML = h;
+  $("result").classList.remove("hidden");
+  bindCatFilters(document.getElementById("report"));
+  activateMap(r);
+}
+
+/* ---- e-mail: save the report as a self-contained HTML file and open the mail program ---- */
+function plain(html) { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); }
+function saveFile(name, content, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function openMail(url) { location.href = url; }
+/* the report's HTML without the live map (the file builds its own map when opened) */
+function reportHtmlForFile() {
+  const clone = $("report").cloneNode(true);
+  for (const el of clone.querySelectorAll(".tlc-map, .tlc-panel")) { el.innerHTML = ""; el.removeAttribute("style"); el.className = el.className.split(" ").filter(c => c.startsWith("tlc-")).join(" "); }
+  for (const el of clone.querySelectorAll("tr.hl")) el.classList.remove("hl");
+  return clone.innerHTML;
+}
+function emailReport() {
+  const r = state.report; if (!r) return;
+  const name = r.area || siteName(r.site);
+  const period = `${fmtDate(r.from)}–${fmtDate(r.to)}`;
+  const css = document.querySelector("style").textContent;
+  const title = t("repTitle", { name }) + " " + period;
+  const fileName = `${(LANG === "da" ? "Fejlrapport" : "Fault-report")}_${name.replace(/[^\wæøåÆØÅ-]+/g, "-")}_${r.from}_${r.to}.html`;
+  const html = `<!doctype html><html lang="${L().htmlLang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<title>${esc(title)}</title><link rel="stylesheet" href="${LEAFLET_CSS}"><style>${css}</style></head><body><div class="wrap"><div class="card report">${reportHtmlForFile()}</div></div>` +
+    `<script>(${bindCatFilters.toString()})(document);<\/script>` +
+    (r.mapData ? `<script src="${LEAFLET_JS}"><\/script><script>(${mountMap.toString()})(document.querySelector(".tlc-root"), ${JSON.stringify(r.mapData).replace(/</g, "\\u003c")});<\/script>` : "") +
+    `</body></html>`;
+  saveFile(fileName, html, "text/html;charset=utf-8");
+
+  const crit = r.cur.filter(e => e.sev === 4).length;
+  const withFaults = r.ctrlList.filter(c => c.n).length;
+  const figures = [
+    `• ${t("tEvents")}: ${num(r.cur.length)} (${plain(delta(r.curPerWeek, r.baselinePerWeek))})`,
+    `• ${t("tCrit")}: ${num(crit)}`,
+    `• ${t("hTypes")}: ${CATS.map(c => `${L().cat[c]} ${num(r.cats[c].n)}`).join(" · ")}`,
+    r.crossingsTotal ? `• ${t("tNoFault")}: ${t("tNoFaultV", { a: noFaultCount(r), b: r.crossingsTotal })}` : null,
+    `• ${t("tFaults")}: ${num(r.active.length)}`,
+    r.comm && r.comm.avail && r.comm.avail.value != null ? `• ${t("tAvail")}: ${pct1(r.comm.avail.value)}` +
+      (r.comm.avail.down.length ? ` (${r.comm.avail.down.slice(0, 5).map(x => `${x.name} ${pct1(x.uptime)}`).join("; ")}${r.comm.avail.down.length > 5 ? " …" : ""})` : "") : null,
+  ].filter(Boolean);
+  const obs = insights(r).slice(0, 4).map(i => { const s = plain(i.html); return "• " + (s.length > 340 ? s.slice(0, 337) + "…" : s); });
+  const body = [t("mailIntro", { name, p: period }), "", t("mailFigures"), ...figures, "", t("mailObs"), ...obs, "", t("mailBye")].join("\n");
+  const subject = t("mailSubject", { name, p: period });
+  msg($("fetch-msg"), "ok", t("emailSaved", { f: fileName }));
+  setTimeout(() => openMail(`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`), 400);
+  log("Report saved as", fileName, "and mail program opened");
+}
+
+function downloadJson() {
+  if (!state.data) return;
+  const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `scadasig_${state.data.site}${state.data.area ? "_" + state.data.area.replace(/\W+/g, "-") : ""}_${state.data.from}_${state.data.to}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* --------------------------- SSO HAND-OFF ---------------------------
+   Vejdirektoratet logs in to eDaptiva via its own login (OIDC, idp.vejdirektoratet.dk).
+   That login only returns to drd.edaptiva.com, so this page cannot do it itself.
+   Instead the user logs in on eDaptiva as usual and clicks a bookmark there. The bookmark
+   reads eDaptiva's login key from that tab and sends it to this page with postMessage
+   (only to this page's exact address). Nothing goes through a URL or a server. */
+function ssoSite() { return SITES.find(s => s.sso); }
+function bookmarkletHref() {
+  const site = ssoSite(); if (!site || location.protocol === "file:") return "#";
+  const me = location.origin, target = location.origin + location.pathname;
+  const J = JSON.stringify;
+  const code = `(()=>{if(location.origin!==${J(site.host)}){alert(${J(t("bmWrongSite"))});return}` +
+    `const k=sessionStorage.getItem("token");if(!k){alert(${J(t("bmNotLoggedIn"))});return}` +
+    `const m={type:"scada-sig-login",token:k,deviceId:sessionStorage.getItem("deviceId"),csrf:sessionStorage.getItem("csrfToken")};` +
+    `const w=window.opener&&!window.opener.closed?window.opener:window.open(${J(target)},"scadasig");` +
+    `let n=0;const s=()=>{try{w.postMessage(m,${J(me)})}catch(e){}};const i=setInterval(()=>{s();if(++n>80)clearInterval(i)},250);` +
+    `addEventListener("message",e=>{if(e.origin===${J(me)}&&e.data==="scada-sig-ok"){clearInterval(i);try{w.focus()}catch(x){}}});s()})()`;
+  return "javascript:" + encodeURIComponent(code);
+}
+function jwtName(tok) {
+  try {
+    const p = JSON.parse(decodeURIComponent(escape(atob(tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")))));
+    const k = Object.keys(p).find(k => /(^|\/)(name|unique_name|preferred_username|given_name|email|upn)$/i.test(k));
+    return k ? String(p[k]) : null;
+  } catch (e) { return null; }
+}
+function setupSso() {
+  const site = ssoSite(); if (!site) return;
+  $("sso-box").classList.remove("hidden");
+  if (SITES.length === 1) { $("site").classList.add("hidden"); $("site-label").classList.add("hidden"); }
+  const bm = $("sso-bm"); bm.href = bookmarkletHref();
+  bm.addEventListener("click", (e) => { e.preventDefault(); msg($("sso-msg"), "info", t("bmDragHint")); });
+  window.name = "scadasig";
+  $("oidc-btn").addEventListener("click", oidcLogin);
+  $("redir-uri").textContent = redirectUri();
+  $("sso-open").addEventListener("click", () => {
+    window.open(site.host + "/utc", "edaptiva-" + site.id);
+    msg($("sso-msg"), "info", t("ssoWait"));
+  });
+  window.addEventListener("message", (e) => {
+    const s = SITES.find(x => x.sso && x.host === e.origin);
+    const m = e.data;
+    if (!s || !m || m.type !== "scada-sig-login" || typeof m.token !== "string") return;
+    try { e.source && e.source.postMessage("scada-sig-ok", e.origin); } catch (x) {}
+    if (state.token === m.token) return;
+    Object.assign(state, { site: s, token: m.token, deviceId: m.deviceId || deviceId(), csrf: m.csrf || null, useCsrf: false,
+                           user: jwtName(m.token) || "SSO" });
+    try { sessionStorage.setItem("scadasig-session", JSON.stringify({ site: s.id, token: state.token, deviceId: state.deviceId, csrf: state.csrf, user: state.user })); } catch (x) {}
+    log("Login received from the eDaptiva tab (SSO) for", state.user);
+    msg($("sso-msg"), "ok", t("ssoGot"));
+    try { window.focus(); } catch (x) {}
+    showApp();
+  });
+}
+
+/* --------------------------- OIDC LOGIN (popup) ---------------------------
+   Same as drd.edaptiva.com: open Vejdirektoratet's login in a popup (authorization code + PKCE,
+   scope openid), get an access token, and exchange it for an eDaptiva key with Account/AuthOidc.
+   The popup comes back to this page's own address, which must be approved by Vejdirektoratet. */
+const redirectUri = () => location.origin + location.pathname;
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const randStr = (n = 32) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+let oidcPending = null;
+
+async function oidcLogin() {
+  const site = ssoSite(); const o = site.oidc; const m = $("oidc-msg");
+  const verifier = randStr(48), st = randStr(16), nonce = randStr(16);
+  const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const url = o.authorize + "?" + new URLSearchParams({ client_id: o.clientId, response_type: "code", redirect_uri: redirectUri(),
+    scope: o.scope, state: st, nonce, code_challenge: challenge, code_challenge_method: "S256", response_mode: "query", prompt: "select_account" });
+  const w = 1200, h = 800, left = Math.max(0, (screen.width - w) / 2), top = Math.max(0, (screen.height - h) / 2);
+  const pop = window.open(url, "scadasig-login", `width=${w},height=${h},left=${left},top=${top}`);
+  if (!pop) return msg(m, "err", t("oidcPopupBlocked"));
+  oidcPending = { site, verifier, state: st, pop, done: false };
+  log("OIDC: login window opened", { redirect_uri: redirectUri() });
+  msg(m, "info", t("oidcWait")); $("oidc-btn").disabled = true;
+  const iv = setInterval(() => {
+    if (!oidcPending || oidcPending.done) return clearInterval(iv);
+    if (pop.closed) { clearInterval(iv); oidcPending = null; $("oidc-btn").disabled = false; msg(m, "err", t("oidcClosed")); log("OIDC: login window closed without a result"); }
+  }, 500);
+}
+
+async function oidcFinish(params) {
+  const p = oidcPending, m = $("oidc-msg");
+  if (!p) return;
+  p.done = true; try { p.pop.close(); } catch (e) {}
+  oidcPending = null; $("oidc-btn").disabled = false;
+  if (params.error) { log("OIDC error from Vejdirektoratet:", params.error, params.error_description || ""); return msg(m, "err", t("oidcClosed") + ` (${params.error})`); }
+  if (params.state !== p.state) { log("OIDC: state mismatch"); return msg(m, "err", t("oidcStateFail")); }
+  msg(m, "info", t("oidcWorking"));
+  const o = p.site.oidc;
+  let tok;
+  try {
+    const res = await fetch(o.token, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ grant_type: "authorization_code", code: params.code, redirect_uri: redirectUri(), client_id: o.clientId, code_verifier: p.verifier }) });
+    const txt = await res.text(); log("OIDC token endpoint:", res.status);
+    if (!res.ok) throw new Error(`${res.status} ${txt.slice(0, 200)}`);
+    tok = JSON.parse(txt);
+  } catch (e) { log("OIDC token exchange failed:", e.message); return msg(m, "err", t("oidcTokenFail")); }
+  try {
+    const dev = deviceId();
+    const res = await fetch(apiBase(p.site) + "Account/AuthOidc", { method: "POST", headers: { "Content-Type": "application/json", "X-Oidc-Token": tok.access_token, "X-Device-Id": dev } });
+    log("POST Account/AuthOidc:", res.status);
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    const body = JSON.parse(await res.text());
+    const token = body && body.TokenAccess && body.TokenAccess.Value;
+    if (!token) throw new Error(t("errNoToken"));
+    const user = jwtName(tok.id_token || "") || jwtName(token) || "SSO";
+    Object.assign(state, { site: p.site, token, deviceId: dev, csrf: res.headers.get("X-Csrf-Token"), useCsrf: false, user });
+    try { sessionStorage.setItem("scadasig-session", JSON.stringify({ site: p.site.id, token, deviceId: dev, csrf: state.csrf, user })); } catch (e) {}
+    log("Logged in via Vejdirektoratet as", user);
+    msg(m, "", ""); showApp();
+  } catch (e) { log("AuthOidc failed:", e.message); msg(m, "err", e instanceof TypeError ? t("errCors") : t("oidcEdaptivaFail", { s: e.message })); }
+}
+
+/* this page opened as the login popup's return address: hand the answer to the main window */
+function oidcPopupReturn() {
+  const q = new URLSearchParams(location.search);
+  if (!(q.has("code") || q.has("error")) || !q.has("state")) return false;
+  const params = Object.fromEntries(q.entries());
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  if (window.opener && !window.opener.closed) {
+    try { window.opener.postMessage({ type: "scada-sig-oidc", params }, location.origin); } catch (e) {}
+    document.body.innerHTML = `<p style="font:16px system-ui;margin:40px;text-align:center">${esc(t("oidcDone"))}</p>`;
+    setTimeout(() => window.close(), 300);
+    return true;
+  }
+  return false;
+}
+window.addEventListener("message", (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== "scada-sig-oidc") return;
+  oidcFinish(e.data.params);
+});
+
+/* --------------------------- START --------------------------- */
+(function init() {
+  const sel = $("site");
+  let last = null; try { last = localStorage.getItem("scadasig-last-site"); } catch (e) {}
+  for (const s of SITES) { const o = document.createElement("option"); o.value = s.id; o.textContent = siteName(s); if (s.id === last) o.selected = true; sel.appendChild(o); }
+
+  const today = new Date();
+  $("to").value = dayKey(today.getTime() - 864e5); $("from").value = dayKey(today.getTime() - 7 * 864e5);
+
+  $("login-form").addEventListener("submit", login);
+  $("username").addEventListener("change", normaliseUsernameField);
+  $("username").addEventListener("input", () => { if ($("username").value.includes(CRED_SEP)) normaliseUsernameField(); });
+  $("query-form").addEventListener("submit", fetchEvents);
+  $("logout-btn").addEventListener("click", logout);
+  $("dl-json").addEventListener("click", downloadJson);
+  $("print-btn").addEventListener("click", () => window.print());
+  $("mail-btn").addEventListener("click", emailReport);
+  for (const b of document.querySelectorAll(".lang button")) b.addEventListener("click", () => setLang(b.dataset.lang));
+  if (credSupported()) { $("saved-btn").classList.remove("hidden"); $("saved-btn").addEventListener("click", useSavedLogin); }
+
+  setLang(LANG);
+  if (oidcPopupReturn()) return;
+  setupSso();
+  try {  // stay logged in when the page is reloaded (same tab, key is valid for ~1 hour)
+    const s = JSON.parse(sessionStorage.getItem("scadasig-session") || "null");
+    const site = s && SITES.find(x => x.id === s.site);
+    if (site) { Object.assign(state, { site, token: s.token, deviceId: s.deviceId, csrf: s.csrf || null, useCsrf: false, user: s.user }); showApp(); }
+  } catch (e) {}
+  $("version").textContent = "Version " + APP_VERSION;
+  log("Page ready. Version", APP_VERSION, "· Instances:", SITES.map(s => s.id).join(", "));
+})();
+</script>
+</body>
+</html>
